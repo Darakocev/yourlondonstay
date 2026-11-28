@@ -71,6 +71,15 @@
   body.cal-open .hero{z-index:70}
   body.cal-open .mbar{display:none}
 }
+
+/* gallery opens as its own full-screen page instead of sitting on the homepage */
+.galpage{position:fixed;inset:0;z-index:75;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);padding-block:28px 56px}
+.galpage[hidden]{display:none}
+.galpage__top{position:sticky;top:-28px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;background:var(--surface);padding:28px 0 4px;margin-top:-28px}
+.galpage .head{margin-bottom:18px}
+.galpage__x{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.6rem;line-height:1;cursor:pointer}
+.galpage__x:hover{border-color:var(--brass)}
+body.gal-open{overflow:hidden}
 </style></head><body>
 <title>Your London Stay</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -595,9 +604,9 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
   </ul></div>
 </section>
 
-<section class="section" id="gallery" style="background:var(--surface)">
+<section class="galpage" id="gallery" role="dialog" aria-modal="true" aria-labelledby="galH" hidden>
   <div class="wrap">
-    <div class="head"><p class="eyebrow">Gallery</p><h2>Take a closer look</h2></div>
+    <div class="galpage__top"><div class="head"><p class="eyebrow">Gallery</p><h2 id="galH">Take a closer look</h2></div><button type="button" class="galpage__x" id="galClose" aria-label="Close gallery">&times;</button></div>
     <div class="gal-tabs" id="galTabs" role="group" aria-label="Filter photos">
       <button type="button" data-f="all" aria-pressed="true">All</button>
       <button type="button" data-f="living" aria-pressed="false">Living room</button>
@@ -1366,6 +1375,25 @@ pay.addEventListener("click",function(){if(cxCfg)openCx();else goStripe(pay);});
     var nav=document.getElementById("nav");if(nav)nav.classList.remove("open");
     var r=window.matchMedia("(prefers-reduced-motion: reduce)").matches,top=card.getBoundingClientRect().top+scrollY-100;
     window.scrollTo({top:Math.max(0,top),behavior:r?"auto":"smooth"});setTimeout(open,r?0:450);});
+})();
+</script>
+
+<script>
+/* Gallery page: opened from the menu and "See the apartment", closed with ×, Esc or Back */
+(function(){
+  var g=document.getElementById("gallery");if(!g)return;var last=null,pushed=false;
+  function open(){if(!g.hidden)return;last=document.activeElement;g.hidden=false;document.body.classList.add("gal-open");g.scrollTop=0;
+    try{history.pushState({gal:1},"","#gallery");pushed=true;}catch(e){}
+    var x=document.getElementById("galClose");if(x)x.focus({preventScroll:true});if(window.ylsT)ylsT("sec",{id:"gallery"},true);}
+  function hide(){if(g.hidden)return;g.hidden=true;document.body.classList.remove("gal-open");if(last&&last.focus)last.focus({preventScroll:true});}
+  function close(){if(g.hidden)return;if(pushed){pushed=false;history.back();}else{hide();try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}}
+  document.addEventListener("click",function(e){var a=e.target.closest('a[href="#gallery"]');if(!a)return;e.preventDefault();
+    var n=document.getElementById("nav");if(n&&n.classList.contains("open")){var bg=document.getElementById("burger");if(bg)bg.click();}open();});
+  document.getElementById("galClose").addEventListener("click",close);
+  document.addEventListener("keydown",function(e){var lb=document.getElementById("lb");if(e.key==="Escape"&&!g.hidden&&(!lb||lb.hidden))close();});
+  addEventListener("popstate",function(){if(location.hash!=="#gallery")hide();});
+  addEventListener("hashchange",function(){if(location.hash==="#gallery"){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}open();}});
+  if(location.hash==="#gallery"){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}open();}
 })();
 </script>
 </body></html>
