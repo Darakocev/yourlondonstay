@@ -1066,14 +1066,10 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
   function money(n){return "£"+(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
   var now=new Date(), TODAY=Math.max(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),parse(CFG.updated)), LAST=parse(CFG.lastDate);
   var blocked={};CFG.blocked.forEach(function(r){for(var t=parse(r[0]);t<parse(r[1]);t+=DAY)blocked[key(t)]=1;});
-  function free(t){var o=OV[key(t)];return t>=TODAY&&t<=LAST&&(o?!o.b:!blocked[key(t)]);}
-  function isWeekend(t){return CFG.weekendNights.indexOf(new Date(t).getUTCDay())>-1;}
-  function extra(g){var e=0;for(var i=3;i<=g;i++)e+=CFG.guestExtra[i]||0;return e;}
-  var OV={};function rate(t,g){var o=OV[key(t)];return (o&&o.p>0?o.p:(isWeekend(t)?CFG.weekend:CFG.weekday))+extra(g);}
   function free(t){return t>=TODAY&&t<=LAST&&!blocked[key(t)]&&!dayO(t).closed;}
   function isWeekend(t){return CFG.weekendNights.indexOf(new Date(t).getUTCDay())>-1;}
   function extra(g){var e=0;for(var i=3;i<=g;i++)e+=CFG.guestExtra[i]||0;return e;}
-  /* Owner prices from /admin/prices.html (loaded from /api/prices; falls back to CFG) */
+  /* Owner prices from /admin (Prices) (loaded from /api/prices; falls back to CFG) */
   var RATES=null;
   function dayO(t){return (RATES&&RATES.days&&RATES.days[key(t)])||{};}
   function ex(g){var x=RATES?RATES.guestExtra:CFG.guestExtra,e=0;for(var i=3;i<=g;i++)e+=+(x&&x[i])||0;return e;}
@@ -1156,8 +1152,6 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
       $("qWa").href="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent("Hello Darko, I'd like to check availability at Your London Stay.");
       last=null;return;
     }
-    var cW=0,cE=0;for(var t=cin;t<cout;t+=DAY){if(isWeekend(t))cE++;else cW++;}
-    var sub=0,disc=0,dl="";for(var t2=cin;t2<cout;t2+=DAY)sub+=rate(t2,g);
     var grp={},ord=[],sub=0,disc=0,dl="";for(var t=cin;t<cout;t+=DAY){var r=rate(t,g);sub+=r;if(!grp[r]){grp[r]=0;ord.push(r);}grp[r]++;}
     for(var i=0;i<CFG.discounts.length;i++){if(n>=CFG.discounts[i][0]){disc=Math.round(sub*CFG.discounts[i][1]*100)/100;dl=(n>=28?"Monthly":"Weekly")+" discount ("+Math.round(CFG.discounts[i][1]*100)+"%)";break;}}
     var tot=sub-disc;
@@ -1202,8 +1196,6 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
     $("heroNext").textContent=fmt(runs[0][0],{day:"numeric",month:"short",timeZone:"UTC"});
   })();
   render();
-  /* prices edited in /admin */
-  fetch("/api/prices",{cache:"no-store"}).then(function(r){return r.json();}).then(function(p){if(p.weekday)CFG.weekday=+p.weekday;if(p.weekend)CFG.weekend=+p.weekend;OV=p.overrides||{};render();}).catch(function(){});
   fetch("/api/prices",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(r){if(r&&r.weekday&&r.weekday.length===7){RATES=r;render();}}).catch(function(){});
 
   /* contact form */

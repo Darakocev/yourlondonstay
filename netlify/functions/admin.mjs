@@ -2,12 +2,10 @@
 // Every route except /login needs "Authorization: Bearer <token>" from /login.
 import { getStore } from "@netlify/blobs";
 import { ADMIN_USER, checkPassword, issueToken, verify, rateLimited } from "../lib/admin-auth.mjs";
-import { CFG } from "../lib/pricing.mjs";
 
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const DAY = 864e5;
 const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
-const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
 
 // Event keys: e/<day>/<ms>-<sid>-<rand> (older events: e/<day>/<ms>-<rand>, no sid)
 const parseKey = (k) => { const p = k.split("/")[2].split("-"); return { k, ms: +p[0], sid: p.length === 3 ? p[1] : null }; };
@@ -76,27 +74,6 @@ const routes = {
     if ("notes" in b) cur.notes = String(b.notes).slice(0, 1000);
     await meta.setJSON(b.id, cur);
     return json({ ok: true, ...cur });
-  },
-
-  "GET /prices": async () => {
-    const c = (await getStore("prices").get("config", { type: "json" })) || {};
-    return json({ weekday: c.weekday || CFG.weekday, weekend: c.weekend || CFG.weekend, min_stay: c.min_stay || 1, overrides: c.overrides || {},
-      blocked: CFG.blocked, lastDate: CFG.lastDate, guestExtra: CFG.guestExtra });
-  },
-  "PUT /prices": async (req) => {
-    const b = await req.json().catch(() => ({})), st = getStore("prices");
-    const c = (await st.get("config", { type: "json" })) || { overrides: {} };
-    c.overrides = c.overrides || {};
-    for (const k of ["weekday", "weekend", "min_stay"]) if (k in b && +b[k] > 0) c[k] = Math.round(+b[k]);
-    for (const d of (b.dates || []).slice(0, 400)) {
-      if (!isDate(d)) continue;
-      if (b.reset) delete c.overrides[d];
-      else c.overrides[d] = { p: Math.max(0, Math.round(+b.price || 0)), m: Math.max(1, Math.round(+b.min_stay || 1)), b: b.blocked ? 1 : 0 };
-    }
-    const today = dayKey(Date.now());
-    for (const d of Object.keys(c.overrides)) if (d < today) delete c.overrides[d];
-    await st.setJSON("config", c);
-    return json({ ok: true });
   },
 
   "GET /live": async () => {

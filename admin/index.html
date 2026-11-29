@@ -237,44 +237,52 @@ async function Bookings() {
     await api('/bookings', { method: 'PATCH', body: { id: row.id, status: s.value } }); row.status = s.value; toast('Status updated'); };
 }
 
-// ================= Prices =================
+// ================= Prices (/api/prices — same rates used by the website calendar, card and crypto checkout) =================
+const DEMO_RATES = { weekday: [125, 125, 125, 125, 125, 152, 152], guestExtra: { 3: 38, 4: 53 }, days: {} };
+const pricesApi = async (method, body) => {
+  if (DEMO) { if (body) Object.assign(DEMO_RATES, body); return structuredClone(DEMO_RATES); }
+  const r = await fetch('/api/prices', { method, cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok.get() }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { tok.set(''); showLogin(); throw new Error('Session expired — please sign in again'); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Could not save'); return j;
+};
 let calMonth = new Date(); calMonth.setDate(1);
 async function Prices() {
-  const P = await api('/prices'), bk = await api('/bookings');
-  const ov = P.overrides || {}, sel = new Set();
+  const R = await pricesApi('GET'); R.days = R.days || {};
+  const bk = await api('/bookings').catch(() => []);
+  const sel = new Set(); let dirty = false, dragging = false;
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const fixed = new Set(); (P.blocked || []).forEach(([a, z]) => { for (let d = new Date(a + 'T12:00'); iso(d) < z; d.setDate(d.getDate() + 1)) fixed.add(iso(d)); });
   const booked = new Set(); bk.filter(b => b.status !== 'cancelled').forEach(b => { for (let d = new Date(b.check_in + 'T12:00'); iso(d) < b.check_out; d.setDate(d.getDate() + 1)) booked.add(iso(d)); });
-  view.innerHTML = `<div class="top"><div><h1>Prices</h1><div class="sub">Nightly rate for 1–2 guests · 3rd guest +£${esc(P.guestExtra?.[3] ?? 38)}, 4th +£${esc(P.guestExtra?.[4] ?? 53)} · changes show on the website within a minute</div></div></div>
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  view.innerHTML = `<div class="top"><div><h1>Prices</h1><div class="sub">Nightly rate for 1–2 guests · used by the website calendar, card and crypto checkout</div></div>
+    <div style="display:flex;gap:10px;align-items:center"><span class="sub" id="pst">All changes saved</span><button class="btn" id="psave" disabled>Save changes</button></div></div>
   <div class="grid k2">
     <div class="card"><div class="cal-head"><button class="btn ghost sm" id="pm" aria-label="Previous month">‹</button><h3 id="mt"></h3><button class="btn ghost sm" id="nm" aria-label="Next month">›</button></div>
       <div class="cal" id="cal"></div>
-      <div class="legend"><span><i style="background:#fffaf2;border-color:var(--gold)"></i>Custom</span><span><i style="background:#ece7df"></i>Blocked</span><span><i style="background:var(--brand);border-radius:50%"></i>Booked</span><span>Click or drag to select</span></div></div>
+      <div class="legend"><span><i style="background:#fffaf2;border-color:var(--gold)"></i>Custom price</span><span><i style="background:#ece7df"></i>Closed</span><span><i style="background:var(--brand);border-radius:50%"></i>Booked</span><span>Click or drag to select nights</span></div></div>
     <div>
-      <div class="card"><h3>Edit selected dates</h3><p class="sub" id="selInfo">No dates selected</p>
-        <div class="form-row"><label for="ep">Nightly price (£)</label><input type="number" id="ep" min="0" placeholder="${esc(P.weekday)}"></div>
-        <div class="form-row"><label for="em">Minimum stay from these check-in dates</label><input type="number" id="em" min="1" value="${esc(P.min_stay || 1)}"></div>
+      <div class="card"><h3>Selected nights</h3><p class="sub" id="selInfo">No nights selected</p>
+        <div class="form-row"><label for="ep">Price per night (£), empty = default</label><input type="number" id="ep" min="1" max="5000"></div>
+        <div class="form-row"><label for="em">Minimum stay from these check-in dates (nights)</label><input type="number" id="em" min="1" max="365" placeholder="1"></div>
         <div class="form-row"><label><input type="checkbox" id="eb"> Closed (not bookable)</label></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="save">Apply</button><button class="btn ghost" id="reset">Reset to default</button><button class="btn ghost" id="clr">Clear selection</button></div></div>
-      <div class="card" style="margin-top:16px"><h3>Default rates</h3>
-        <div class="form-row" style="margin-top:10px"><label for="sb">Weeknights Sun–Thu (£)</label><input type="number" id="sb" value="${esc(P.weekday)}"></div>
-        <div class="form-row"><label for="sw">Fri &amp; Sat nights (£)</label><input type="number" id="sw" value="${esc(P.weekend)}"></div>
-        <div class="form-row"><label for="sm">Default minimum stay</label><input type="number" id="sm" min="1" value="${esc(P.min_stay || 1)}"></div>
-        <button class="btn" id="saveDef">Save defaults</button></div>
+        <div class="form-row"><label for="pct">Or change selected by %</label><div style="display:flex;gap:6px"><input type="number" id="pct" placeholder="+10 or -15" style="flex:1"><button class="btn ghost" id="pctBtn">Apply %</button></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="apply">Apply</button><button class="btn ghost" id="reset">Reset to default</button><button class="btn ghost" id="clr">Clear selection</button></div></div>
+      <div class="card" style="margin-top:16px"><h3>Default price by day of week (£)</h3>
+        <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label style="font-size:12px;text-align:center">${DOW[i]}<input type="number" data-w="${i}" value="${R.weekday[i]}" style="width:100%;padding:7px 4px;text-align:center"></label>`).join('')}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="form-row"><label for="g3">3rd guest +£/night</label><input type="number" id="g3" value="${R.guestExtra?.[3] ?? 0}"></div>
+        <div class="form-row"><label for="g4">4th guest +£/night</label><input type="number" id="g4" value="${R.guestExtra?.[4] ?? 0}"></div></div></div>
     </div></div>`;
   const today = iso(new Date());
-  const cell = (d, dt) => { const o = ov[d]; const def = [5, 6].includes(dt.getDay()) ? +P.weekend : +P.weekday;
-    return o ? { price: o.p > 0 ? o.p : def, m: o.m, blocked: !!o.b, custom: true } : { price: def, m: +P.min_stay || 1, blocked: fixed.has(d) || d > P.lastDate, custom: false }; };
-  let dragging = false;
+  const setDirty = v => { dirty = v; $('#psave').disabled = !v; $('#pst').textContent = v ? 'Unsaved changes' : 'All changes saved'; $('#pst').style.color = v ? 'var(--warn)' : ''; };
+  const cell = (d, dt) => { const o = R.days[d] || {}; return { price: o.p ?? R.weekday[dt.getDay()], custom: o.p != null || o.minStay || o.closed, closed: !!o.closed, m: o.minStay || 1 }; };
   const draw = () => {
     $('#mt').textContent = calMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
     const first = (calMonth.getDay() + 6) % 7, days = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate();
     let h = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="dow">${d}</div>`).join('') + '<div class="day empty"></div>'.repeat(first);
     for (let i = 1; i <= days; i++) { const dt = new Date(calMonth.getFullYear(), calMonth.getMonth(), i, 12), d = iso(dt), c = cell(d, dt);
-      h += `<div class="day ${d < today ? 'past' : ''} ${c.custom ? 'ovr' : ''} ${c.blocked ? 'blk' : ''} ${sel.has(d) ? 'sel' : ''} ${booked.has(d) ? 'booked' : ''}" data-d="${d}">
-        <div class="n">${i}</div><div class="p">${c.blocked ? '—' : '£' + c.price}</div><div class="m">${c.blocked ? 'closed' : 'min ' + c.m}</div></div>`; }
+      h += `<div class="day ${d < today ? 'past' : ''} ${c.custom ? 'ovr' : ''} ${c.closed ? 'blk' : ''} ${sel.has(d) ? 'sel' : ''} ${booked.has(d) ? 'booked' : ''}" data-d="${d}">
+        <div class="n">${i}</div><div class="p">${c.closed ? '—' : '£' + c.price}</div><div class="m">${c.closed ? 'closed' : c.m > 1 ? 'min ' + c.m : ''}</div></div>`; }
     $('#cal').innerHTML = h;
-    const sd = [...sel].sort(); $('#selInfo').textContent = sel.size ? `${sel.size} night(s): ${fmtD(sd[0])} → ${fmtD(sd[sd.length - 1])}` : 'No dates selected';
+    const sd = [...sel].sort(); $('#selInfo').textContent = sel.size ? `${sel.size} night(s): ${fmtD(sd[0])} → ${fmtD(sd[sd.length - 1])}` : 'No nights selected';
   };
   const cal = $('#cal');
   cal.onpointerdown = e => { const d = e.target.closest('.day[data-d]'); if (!d) return; dragging = true; sel.has(d.dataset.d) ? sel.delete(d.dataset.d) : sel.add(d.dataset.d); draw(); };
@@ -282,12 +290,18 @@ async function Prices() {
   document.onpointerup = () => dragging = false;
   $('#pm').onclick = () => { calMonth.setMonth(calMonth.getMonth() - 1); draw(); }; $('#nm').onclick = () => { calMonth.setMonth(calMonth.getMonth() + 1); draw(); };
   $('#clr').onclick = () => { sel.clear(); draw(); };
-  $('#save').onclick = async () => { if (!sel.size) return toast('Select dates first');
-    const body = { dates: [...sel], price: +$('#ep').value || 0, min_stay: +$('#em').value || 1, blocked: $('#eb').checked };
-    await api('/prices', { method: 'PUT', body }); sel.forEach(d => ov[d] = { p: body.price, m: body.min_stay, b: body.blocked ? 1 : 0 }); sel.clear(); draw(); toast('Prices saved'); };
-  $('#reset').onclick = async () => { if (!sel.size) return; await api('/prices', { method: 'PUT', body: { dates: [...sel], reset: true } }); sel.forEach(d => delete ov[d]); sel.clear(); draw(); toast('Back to default'); };
-  $('#saveDef').onclick = async () => { const b = { weekday: +$('#sb').value, weekend: +$('#sw').value, min_stay: +$('#sm').value };
-    await api('/prices', { method: 'PUT', body: b }); Object.assign(P, b); draw(); toast('Defaults saved'); };
+  const need = () => { if (!sel.size) { toast('Select nights first'); return false; } return true; };
+  $('#apply').onclick = () => { if (!need()) return; const p = +$('#ep').value, m = +$('#em').value, c = $('#eb').checked;
+    sel.forEach(d => { const o = {}; if (p > 0) o.p = Math.round(p); if (m > 1) o.minStay = Math.round(m); if (c) o.closed = true; Object.keys(o).length ? R.days[d] = o : delete R.days[d]; });
+    sel.clear(); draw(); setDirty(true); };
+  $('#pctBtn').onclick = () => { if (!need()) return; const k = 1 + (+$('#pct').value || 0) / 100;
+    sel.forEach(d => { const dt = new Date(d + 'T12:00'), o = R.days[d] || {}; o.p = Math.max(1, Math.round((o.p ?? R.weekday[dt.getDay()]) * k)); R.days[d] = o; });
+    sel.clear(); draw(); setDirty(true); };
+  $('#reset').onclick = () => { if (!need()) return; sel.forEach(d => delete R.days[d]); sel.clear(); draw(); setDirty(true); };
+  view.querySelectorAll('input[data-w]').forEach(i => i.oninput = () => { R.weekday[+i.dataset.w] = +i.value || R.weekday[+i.dataset.w]; draw(); setDirty(true); });
+  ['#g3', '#g4'].forEach(id => $(id).oninput = () => { R.guestExtra = { 3: +$('#g3').value || 0, 4: +$('#g4').value || 0 }; setDirty(true); });
+  $('#psave').onclick = async () => { $('#psave').disabled = true; try { await pricesApi('PUT', R); setDirty(false); toast('Prices saved — live on the website'); } catch (e) { toast(e.message); $('#psave').disabled = false; } };
+  window.onbeforeunload = () => dirty ? true : undefined;
   draw();
 }
 
