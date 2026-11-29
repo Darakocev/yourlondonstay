@@ -10,6 +10,7 @@
 //   CRYPTO_ENABLED   set to "false" to hide crypto without removing the address
 import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import { key, priceStay, loadPrices, promoFor, normCode, applyPromo } from "../lib/pricing.mjs";
 import { key, priceStay, promoFor, normCode, applyPromo, loadRates } from "../lib/pricing.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -45,10 +46,11 @@ const coinAmount = (gbp, rate, coin) => {
   return (Math.ceil((gbp / rate) * 10 ** dp) / 10 ** dp).toFixed(dp);
 };
 const quote = async (c, d) => {
+  const P = priceStay(d.checkIn, d.checkOut, d.guests, await loadPrices());
   const P = priceStay(d.checkIn, d.checkOut, d.guests, await loadRates());
   if (P.error) return P;
   // Discount code first (same as card), then the crypto discount on top.
-  const promo = promoFor(d.promo);
+  const promo = await promoFor(d.promo);
   const full = applyPromo(Math.round((P.sub - P.disc) * 100), promo) / 100;
   const gbp = Math.round(full * (100 - c.discount)) / 100;
   return { ...P, full, gbp, code: promo ? normCode(d.promo) : "" };

@@ -53,10 +53,16 @@ export default async (req) => {
     guest_name: c.name || "",
     guest_email: c.email || "",
     guest_phone: c.phone || "",
+    special_request: ((s.custom_fields || []).find((f) => f.key === "requests")?.text?.value || "").slice(0, 500),
     stripe_link: piId ? `https://dashboard.stripe.com/${s.livemode ? "" : "test/"}payments/${piId}` : "",
     session: id,
   };
   await store.setJSON(id, { ...rec, at: new Date().toISOString() });
+  // A one-time reminder code is used up once a booking is paid with it.
+  if (/^STAY5-/.test(rec.discount_code)) {
+    const codes = getStore("codes"), c = await codes.get(rec.discount_code, { type: "json" }).catch(() => null);
+    if (c && !c.used_at) await codes.setJSON(rec.discount_code, { ...c, used_at: new Date().toISOString(), booking: rec.reference });
+  }
 
   const origin = new URL(req.url).origin;
   const f = await fetch(`${origin}/`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ "form-name": "booking", ...rec }).toString() }).catch((e) => ({ ok: false, status: String(e) }));

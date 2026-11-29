@@ -1,6 +1,7 @@
 // Creates a Stripe Checkout session for a direct booking.
 // The price is recalculated here from the same rules as the website calendar,
 // so a visitor cannot change the amount they pay.
+import { key, priceStay, loadPrices, promoFor, normCode } from "../lib/pricing.mjs";
 import { key, priceStay, promoFor, normCode, loadRates } from "../lib/pricing.mjs";
 // Private test payment: open the site with ?testpay=<TEST_PAY_CODE> to pay a small fixed amount
 // (TEST_PAY_PENCE, default 100 = £1, Stripe minimum is 30p). Works even while PAYMENTS_ENABLED is off,
@@ -24,7 +25,7 @@ export default async (req) => {
   if (req.method === "GET") {
     const u = new URL(req.url);
     if (u.searchParams.has("promo")) {
-      const p = promoFor(u.searchParams.get("promo"));
+      const p = await promoFor(u.searchParams.get("promo"));
       return json(p ? { valid: true, type: p.type, value: p.type === "percent" ? p.value : p.pence / 100, label: p.label } : { valid: false });
     }
     const t = isTest(u.searchParams.get("testpay"));
@@ -37,10 +38,11 @@ export default async (req) => {
   if (mode === "none") return json({ error: "Online payment is not set up yet. Please message us to book.", ...(test ? { key: secret ? `starts with "${secret.slice(0, 8)}", ${secret.length} characters` : "empty" } : {}) }, 503);
   // Online payment stays closed to guests until PAYMENTS_ENABLED=true in Netlify.
   if (!enabled && !test) return json({ error: "Online payment is not available yet. Please request to book or message us." }, 503);
+  const P = priceStay(d.checkIn, d.checkOut, d.guests, await loadPrices());
   const P = priceStay(d.checkIn, d.checkOut, d.guests, await loadRates());
   if (P.error) return json({ error: P.error }, P.status);
   const { cin, cout, g, n, sub, disc } = P;
-  const promo = promoFor(d.promo);
+  const promo = await promoFor(d.promo);
   let pence = Math.round((sub - disc) * 100);
   if (promo && promo.type === "percent") pence = Math.round(pence * (100 - promo.value) / 100);
   if (promo && promo.type === "fixed") pence = promo.pence;
@@ -74,6 +76,11 @@ export default async (req) => {
     // Unpaid payment pages close after 35 minutes, so old links cannot be paid for dates taken since.
     expires_at: String(Math.floor(Date.now() / 1000) + 35 * 60),
     "phone_number_collection[enabled]": "true",
+    "custom_fields[0][key]": "requests",
+    "custom_fields[0][label][type]": "custom",
+    "custom_fields[0][label][custom]": "Special requests (optional)",
+    "custom_fields[0][type]": "text",
+    "custom_fields[0][optional]": "true",
     "billing_address_collection": "required",
     success_url: `${origin}/?booking=success&session={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?booking=cancelled`,

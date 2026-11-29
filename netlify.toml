@@ -15,8 +15,3 @@
   from = "/api/moderate"
   to = "/.netlify/functions/moderate"
   status = 200
-
-[[redirects]]
-  from = "/api/admin"
-  to = "/.netlify/functions/admin"
-  status = 200
