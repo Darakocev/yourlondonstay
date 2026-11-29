@@ -10,7 +10,7 @@
 //   CRYPTO_ENABLED   set to "false" to hide crypto without removing the address
 import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { key, priceStay, promoFor, normCode, applyPromo } from "../lib/pricing.mjs";
+import { key, priceStay, promoFor, normCode, applyPromo, loadRates } from "../lib/pricing.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 // Owner's BNB Chain wallet (checked: QR code and EIP-55 checksum). Netlify env CRYPTO_ADDRESS overrides it.
@@ -44,8 +44,8 @@ const coinAmount = (gbp, rate, coin) => {
   const dp = ["BTC"].includes(coin) ? 6 : ["ETH", "BNB", "SOL", "LTC"].includes(coin) ? 5 : 2;
   return (Math.ceil((gbp / rate) * 10 ** dp) / 10 ** dp).toFixed(dp);
 };
-const quote = (c, d) => {
-  const P = priceStay(d.checkIn, d.checkOut, d.guests);
+const quote = async (c, d) => {
+  const P = priceStay(d.checkIn, d.checkOut, d.guests, await loadRates());
   if (P.error) return P;
   // Discount code first (same as card), then the crypto discount on top.
   const promo = promoFor(d.promo);
@@ -74,7 +74,7 @@ export default async (req) => {
     if (!c.enabled) return json({ enabled: false });
     const base = { enabled: true, address: c.address, coin: c.coin, network: c.network, discount: c.discount };
     if (!u.searchParams.has("checkIn")) return json(base);
-    const q = quote(c, { checkIn: u.searchParams.get("checkIn"), checkOut: u.searchParams.get("checkOut"), guests: u.searchParams.get("guests"), promo: u.searchParams.get("promo") });
+    const q = await quote(c, { checkIn: u.searchParams.get("checkIn"), checkOut: u.searchParams.get("checkOut"), guests: u.searchParams.get("guests"), promo: u.searchParams.get("promo") });
     if (q.error) return json({ ...base, error: q.error }, q.status);
     const rate = await gbpRate(c.coin);
     return json({ ...base, full: q.full.toFixed(2), gbp: q.gbp.toFixed(2), amount: coinAmount(q.gbp, rate, c.coin), nights: q.n });
@@ -95,7 +95,7 @@ export default async (req) => {
   if (!type) return json({ error: "The screenshot must be a JPG, PNG, WEBP or HEIC image." }, 400);
   if (file.size > 5e6) return json({ error: "The screenshot is too large. Please use a smaller image (under 5 MB)." }, 413);
 
-  const q = quote(c, { checkIn: f.get("checkIn"), checkOut: f.get("checkOut"), guests: f.get("guests"), promo: f.get("promo") });
+  const q = await quote(c, { checkIn: f.get("checkIn"), checkOut: f.get("checkOut"), guests: f.get("guests"), promo: f.get("promo") });
   if (q.error) return json({ error: q.error }, q.status);
   const rate = await gbpRate(c.coin);
 
