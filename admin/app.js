@@ -151,7 +151,7 @@ async function Prices() {
   <div class="grid k2">
     <div class="card"><div class="cal-head"><button class="btn ghost sm" id="pm" aria-label="Previous month">‹</button><h3 id="mt"></h3><button class="btn ghost sm" id="nm" aria-label="Next month">›</button></div>
       <div class="cal" id="cal"></div>
-      <div class="legend"><span><i style="background:#fffaf2;border-color:var(--gold)"></i>Custom price</span><span><i style="background:#ece7df"></i>Closed</span><span><i style="background:var(--brand);border-radius:50%"></i>Booked</span><span>Click or drag to select nights</span></div></div>
+      <div class="legend"><span><i style="background:#fbf3e4;border-color:var(--gold)"></i>Custom price</span><span><i style="background:var(--linen-2)"></i>Closed</span><span><i style="background:var(--brand);border-radius:50%"></i>Booked</span><span>Click or drag to select nights</span></div></div>
     <div>
       <div class="card"><h3>Selected nights</h3><p class="sub" id="selInfo">No nights selected</p>
         <div class="form-row"><label for="ep">Price per night (£), empty = default</label><input type="number" id="ep" min="1" max="5000"></div>
