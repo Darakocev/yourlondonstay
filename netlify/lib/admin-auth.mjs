@@ -5,12 +5,14 @@ import { scryptSync, timingSafeEqual, createHmac, randomBytes, createHash } from
 import { getStore } from "@netlify/blobs";
 
 export const ADMIN_USER = "Admin";
-// No default hash in code: this repository is public, so the hash must live only in Netlify.
-// If ADMIN_PASSWORD_HASH is not set, every login is refused (fail closed).
+// The password hash must live only in Netlify (ADMIN_PASSWORD_HASH), because this repository is public.
+// LEGACY_HASH keeps the old password working ONLY until ADMIN_PASSWORD_HASH is set; once it is set,
+// the old password stops working automatically. Remove LEGACY_HASH after that.
+const LEGACY_HASH = "scrypt:15:e0a2b69e02dc2fa6a7c5b91fc45a143a:1a6450ac2429fc42b62ebbadfe7be33d2a909f3a12bb373257d42726eed5f420";
 const TTL = 8 * 3600e3; // 8 hours
 
 export function checkPassword(pw) {
-  const [alg, n, salt, hex] = (process.env.ADMIN_PASSWORD_HASH || "").trim().split(":");
+  const [alg, n, salt, hex] = (process.env.ADMIN_PASSWORD_HASH || LEGACY_HASH).trim().split(":");
   if (alg !== "scrypt" || !salt || !hex) return false;
   const got = scryptSync(String(pw || ""), Buffer.from(salt, "hex"), 32, { N: 2 ** +n, r: 8, p: 1, maxmem: 64 << 20 });
   return timingSafeEqual(got, Buffer.from(hex, "hex"));

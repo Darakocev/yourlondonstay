@@ -22,7 +22,8 @@
 .totop:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 @media(max-width:899px){.totop{bottom:calc(160px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.totop{transition:none}}
-</style></head><body>
+</style><script src="js/handlers.js"></script>
+</head><body>
 <title>Short Let &amp; Long Stay Apartment in Hammersmith, London W6 | Your London Stay</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://yourlondonstay.com/">
@@ -537,8 +538,7 @@ body.gal-open{overflow:hidden}
 </style>
 
 
-<script>try{if("scrollRestoration" in history)history.scrollRestoration="manual";}catch(e){}
-window.addEventListener("load",function(){if(new URLSearchParams(location.search).get("booking"))return;var h=location.hash&&location.hash.length>1?document.getElementById(location.hash.slice(1)):null;if(h)h.scrollIntoView();else window.scrollTo(0,0);});</script>
+<script src="js/site-1.js"></script>
 <header class="hdr" id="top">
   <div class="wrap hdr__in">
     <a class="logo" href="#top" aria-label="Your London Stay, back to top">
@@ -665,8 +665,8 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
     <div class="rooms">
       <article class="room"><figure><img src="img/hero-m.webp" alt="Living room with a wall-mounted TV and a corner sofa" loading="lazy"></figure><h3>Living room</h3><p>Corner sofa that opens into a bed, dining area and a 65" Samsung smart TV with Netflix.</p></article>
       <article class="room"><figure><img src="img/bedroom.webp" alt="Bedroom with a double bed, window and mirrored wardrobe" loading="lazy"></figure><h3>Bedroom</h3><p>Comfortable double bed, fresh linen, blackout blinds, wardrobe and a desk by the window.</p></article>
-      <article class="room"><figure><img src="img/kitchen.webp" alt="Kitchen worktop with a sink and countertop appliances" loading="lazy" onerror="this.closest('figure').style.display='none'"></figure><h3>Kitchen</h3><p>Hob, oven, microwave, fridge-freezer and everything to cook, plus tea and coffee waiting.</p></article>
-      <article class="room"><figure><img src="img/bath-vanity.webp" alt="Bathroom with marble-effect tiles and round mirror" loading="lazy" onerror="this.closest('figure').style.display='none'"></figure><h3>Bathroom</h3><p>Walk-in rainfall shower, heated towel rail, hairdryer and quality toiletries.</p></article>
+      <article class="room"><figure><img src="img/kitchen.webp" alt="Kitchen worktop with a sink and countertop appliances" loading="lazy" data-hide-fig></figure><h3>Kitchen</h3><p>Hob, oven, microwave, fridge-freezer and everything to cook, plus tea and coffee waiting.</p></article>
+      <article class="room"><figure><img src="img/bath-vanity.webp" alt="Bathroom with marble-effect tiles and round mirror" loading="lazy" data-hide-fig></figure><h3>Bathroom</h3><p>Walk-in rainfall shower, heated towel rail, hairdryer and quality toiletries.</p></article>
     </div>
   </div>
 </section>
@@ -732,7 +732,7 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
       <figure class="rv rv--more"><blockquote>“An incredible experience. The host was exceptionally responsive from the moment I booked. Beautifully decorated, spotlessly clean, and the bed was super comfortable. I'll definitely be returning.”</blockquote><figcaption><b>Pallavi</b>September 2024 · Airbnb</figcaption></figure>
       <figure class="rv rv--more"><blockquote>“Happy to have been the first to use the apartment. Very practical and nice, and wonderful hosts. Thank you!”</blockquote><figcaption><b>Sven</b>September 2024 · Airbnb</figcaption></figure>
     </div>
-    <p style="margin-top:20px"><button class="btn btn--ghost" type="button" id="rvMore" aria-controls="rvAirbnb" aria-expanded="false" onclick="var g=document.getElementById('rvAirbnb');g.classList.remove('is-collapsed');this.parentNode.remove();">Show all 19 reviews</button></p>
+    <p style="margin-top:20px"><button class="btn btn--ghost" type="button" id="rvMore" aria-controls="rvAirbnb" aria-expanded="false">Show all 19 reviews</button></p>
     <p class="small muted" style="margin-top:20px">All 19 Airbnb reviews, newest first. Reviews are lightly shortened. Last checked November 2026. <a href="https://www.airbnb.co.uk/rooms/1245107111113572905" target="_blank" rel="noopener">Read the full reviews on Airbnb</a></p>
     <!-- AIRBNB-REVIEWS:END -->
     <div id="rvLiveWrap" hidden>
@@ -1015,431 +1015,16 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
   <div class="lb__bar"><button type="button" id="lbPrev" aria-label="Previous photo">&#8249;</button><button type="button" id="lbNext" aria-label="Next photo">&#8250;</button></div>
 </div>
 
-<script>
-/* Visitor analytics: no cookies, nothing stored on your device. Sends anonymous page events to our own server. */
-(function(){
-  var sid=window.ylsSid=Math.random().toString(36).slice(2,12),q=[],t0=Date.now(),hid=0,hidAt=0,maxS=0,sent={};
-  function flush(beacon){while(q.length){var b=JSON.stringify(q.splice(0,20));try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon("/api/t",new Blob([b],{type:"text/plain"}));}else{fetch("/api/t",{method:"POST",body:b,keepalive:true,headers:{"content-type":"text/plain"}});}}catch(e){}}}
-  var tm=null;
-  window.ylsT=function(e,d,once){if(once){var k=e+JSON.stringify(d||{});if(sent[k])return;sent[k]=1;}q.push({e:e,sid:sid,d:d||{}});clearTimeout(tm);tm=setTimeout(flush,1500);if(q.length>=10)flush();};
-  var u=new URLSearchParams(location.search),ref=document.referrer,rh="";try{rh=ref?new URL(ref).hostname.replace(/^www\./,""):"";}catch(e){}
-  if(rh===location.hostname.replace(/^www\./,""))rh="";
-  var ua=navigator.userAgent,src=(u.get("utm_source")||"").toLowerCase();
-  if(!src){if(/Instagram/i.test(ua)||/instagram\.com$/.test(rh)||rh==="l.instagram.com")src="instagram";else if(/FBAN|FBAV/i.test(ua)||/facebook\.com$/.test(rh))src="facebook";else if(/google\./.test(rh))src="google";else if(/airbnb\./.test(rh))src="airbnb";else if(/bing\.|duckduckgo|yahoo/.test(rh))src="search-other";else if(/whatsapp|wa\.me/.test(rh))src="whatsapp";else src=rh||"(direct)";}
-  ylsT("pv",{src:src,ref:rh,med:u.get("utm_medium"),camp:u.get("utm_campaign"),path:location.pathname+location.hash,lang:(navigator.language||"").slice(0,5),w:innerWidth,bk:u.get("booking")});
-  addEventListener("scroll",function(){var h=document.documentElement,p=Math.round((scrollY+innerHeight)/h.scrollHeight*100);[25,50,75,100].forEach(function(m){if(p>=m-2&&maxS<m){maxS=m;ylsT("scroll",{p:m});}});},{passive:true});
-  addEventListener("DOMContentLoaded",function(){
-    if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){ylsT("sec",{id:x.target.id},true);io.unobserve(x.target);}});},{rootMargin:"-45% 0px -45% 0px"});document.querySelectorAll("section[id]").forEach(function(s){io.observe(s);});}
-  });
-  document.addEventListener("click",function(e){
-    var a=e.target.closest("a,button");if(!a||a.closest("#calMonths"))return;
-    var h=a.getAttribute("href")||"",l=(a.getAttribute("aria-label")||a.textContent||a.id||"").replace(/\s+/g," ").trim().slice(0,40);
-    ylsT("clk",{l:(a.id?a.id+": ":"")+l,h:h.slice(0,60)});
-    if(/wa\.me|whatsapp/i.test(h))ylsT("wa",{from:a.id||l});
-    if(/airbnb\./i.test(h))ylsT("airbnb",{from:a.id||l});
-  },true);
-  var left=0;function leave(){if(left)return;left=1;ylsT("leave",{s:Math.round((Date.now()-t0-hid)/1000),scroll:maxS});flush(true);}
-  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"){hidAt=Date.now();leave();}else if(hidAt){hid+=Date.now()-hidAt;hidAt=0;left=0;}});
-  addEventListener("pagehide",leave);
-})();
-</script>
-<script>
-(function(){
-  /* ===== Settings (edit here) ===== */
-  var CFG={
-    updated:"2026-11-22",
-    blocked:[["2026-11-20","2026-12-01"],["2026-12-02","2026-12-08"],["2026-12-12","2027-11-23"]], // unavailable nights [first night, end exclusive]
-    lastDate:"2027-11-22",
-    weekday:125, weekend:152, weekendNights:[5,6],      // Fri & Sat nights
-    guestExtra:{3:38,4:53},                             // added per night for the 3rd and 4th guest
-    discounts:[[28,0.28],[7,0.07]],                     // [min nights, discount]
-    airbnb:"https://www.airbnb.co.uk/rooms/1245107111113572905",
-    whatsapp:"447848108122",
-    formEndpoint:"/"
-  };
-  var $=function(id){return document.getElementById(id);};
-  var DAY=864e5, MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  function key(t){var d=new Date(t);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
-  function parse(k){var p=k.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2]);}
-  function fmt(t,o){return new Date(t).toLocaleDateString("en-GB",o||{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});}
-  function long(t){return fmt(t,{weekday:"short",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});}
-  function money(n){return "£"+(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
-  var now=new Date(), TODAY=Math.max(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),parse(CFG.updated)), LAST=parse(CFG.lastDate);
-  var blocked={};CFG.blocked.forEach(function(r){for(var t=parse(r[0]);t<parse(r[1]);t+=DAY)blocked[key(t)]=1;});
-  function free(t){return t>=TODAY&&t<=LAST&&!blocked[key(t)]&&!dayO(t).closed;}
-  function isWeekend(t){return CFG.weekendNights.indexOf(new Date(t).getUTCDay())>-1;}
-  function extra(g){var e=0;for(var i=3;i<=g;i++)e+=CFG.guestExtra[i]||0;return e;}
-  /* Owner prices from /admin (Prices) (loaded from /api/prices; falls back to CFG) */
-  var RATES=null;
-  function dayO(t){return (RATES&&RATES.days&&RATES.days[key(t)])||{};}
-  function ex(g){var x=RATES?RATES.guestExtra:CFG.guestExtra,e=0;for(var i=3;i<=g;i++)e+=+(x&&x[i])||0;return e;}
-  function base(t){var o=dayO(t);if(o.p!=null)return o.p;return RATES?RATES.weekday[new Date(t).getUTCDay()]:(isWeekend(t)?CFG.weekend:CFG.weekday);}
-  function rate(t,g){return base(t)+ex(g);}
-  function maxOut(t){while(free(t))t+=DAY;return t;}
+<script src="js/site-2.js"></script>
+<script src="js/site-3.js"></script>
 
-  /* header & menu */
-  var hdr=document.querySelector(".hdr");
-  addEventListener("scroll",function(){hdr.classList.toggle("is-scrolled",scrollY>10);},{passive:true});
-  $("burger").addEventListener("click",function(){var o=$("nav").classList.toggle("open");this.setAttribute("aria-expanded",o);});
-  $("nav").addEventListener("click",function(e){if(e.target.tagName==="A"){$("nav").classList.remove("open");$("burger").setAttribute("aria-expanded","false");}});
+<script src="js/site-4.js"></script>
+<script src="js/site-5.js"></script>
+<script src="js/site-6.js"></script>
 
-  /* gallery */
-  var PHOTOS=[
-    ["hero","living","Living room with a cream corner sofa and full-length curtains"],["hero-m","living","Living room with a wall-mounted TV beside the sofa"],["host","living","Corner sofa with an orange throw by the window"],
-    ["bedroom-detail","bedroom","Double bed beside the curtained window"],["bedroom","bedroom","Bedroom with a window and mirrored wardrobe"],["bedroom-desk","bedroom","Wooden desk with built-in shelving"],["bedroom-wardrobe","bedroom","Built-in sliding wardrobe with mirrored doors"],["bedroom-evening","bedroom","Bedroom window framed by full-length curtains"],
-    ["kitchen","kitchen","Kitchen with dark cabinets, a sink and countertop appliances"],
-    ["bath-vanity","bath","Bathroom with marble-effect tiles and a round mirror"],["bath-shower","bath","Walk-in glass rainfall shower"],["bath-overview","bath","View of the bathroom with the shower and vanity"],["bath-towels","bath","Towels and bathroom supplies on built-in shelves"],
-    ["entrance-wide","home","Private front door on the fourth-floor walkway"],["entrance-2","home","Fourth-floor entrance seen from the walkway"],["hall-door","home","Hallway leading to the front door"],["hallway","home","Bright hallway with track lighting"],["bedroom-hallway","home","View of the hallway from the bedroom"],["hallway-2","home","Hallway leading to the bedroom"]
-  ];
-  var CDN={};
-  function srcOf(n){return CDN[n]||("img/"+n+".webp");}
-  var shown=PHOTOS.slice(), cur=0;
-  function drawGal(f){
-    shown=PHOTOS.filter(function(p){return f==="all"||p[1]===f;});
-    var g=$("gal");g.innerHTML="";g.classList.toggle("all",f==="all");
-    shown.forEach(function(p,i){var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Open photo: "+p[2]);var im=document.createElement("img");im.src=srcOf(p[0]);im.onerror=function(){var i=PHOTOS.indexOf(p);if(i>-1)PHOTOS.splice(i,1);b.remove();shown=shown.filter(function(x){return x!==p;});};im.alt=p[2];im.loading="lazy";b.appendChild(im);b.addEventListener("click",function(){openLb(i);});g.appendChild(b);});
-  }
-  $("galTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b);});drawGal(b.dataset.f);});
-  var lastFocus=null;
-  function showLb(){var p=shown[cur];$("lbImg").src=srcOf(p[0]);$("lbImg").alt=p[2];$("lbCap").textContent=(cur+1)+" / "+shown.length+"  ·  "+p[2];}
-  function openLb(i){lastFocus=document.activeElement;cur=i;showLb();$("lb").hidden=false;document.body.style.overflow="hidden";$("lbClose").focus();}
-  function closeLb(){$("lb").hidden=true;document.body.style.overflow="";if(lastFocus)lastFocus.focus();}
-  $("lbClose").addEventListener("click",closeLb);
-  $("lbPrev").addEventListener("click",function(){cur=(cur-1+shown.length)%shown.length;showLb();});
-  $("lbNext").addEventListener("click",function(){cur=(cur+1)%shown.length;showLb();});
-  $("lb").addEventListener("click",function(e){if(e.target===this||e.target.classList.contains("lb__stage"))closeLb();});
-  addEventListener("keydown",function(e){if($("lb").hidden)return;if(e.key==="Escape")closeLb();if(e.key==="ArrowRight")$("lbNext").click();if(e.key==="ArrowLeft")$("lbPrev").click();});
-  drawGal("all");
+<script src="js/site-7.js"></script>
 
-  /* calendar + quote */
-  var s=new Date(TODAY),start={y:s.getUTCFullYear(),m:s.getUTCMonth()},view={y:start.y,m:start.m},cin=null,cout=null;
-  function month(y,m){
-    var w=document.createElement("div"),h=document.createElement("h3");h.className="cal__m";h.textContent=MONTHS[m]+" "+y;w.appendChild(h);
-    var g=document.createElement("div");g.className="cal__g";
-    ["M","T","W","T","F","S","S"].forEach(function(d){var e=document.createElement("div");e.className="cal__dow";e.textContent=d;e.setAttribute("aria-hidden","true");g.appendChild(e);});
-    var off=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7;for(var i=0;i<off;i++)g.appendChild(document.createElement("span"));
-    var dim=new Date(Date.UTC(y,m+1,0)).getUTCDate(),lim=cin&&!cout?maxOut(cin):null,gs=+$("qGuests").value;
-    for(var d=1;d<=dim;d++){
-      var t=Date.UTC(y,m,d),b=document.createElement("button"),lab=fmt(t,{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
-      b.type="button";b.className="day";b.dataset.t=t;b.textContent=d;
-      if(t<TODAY){b.classList.add("day--past");b.disabled=true;}
-      else if(lim&&t>cin&&t<=lim){b.classList.add("day--out");lab+=", available for check-out";}
-      else if(free(t)){b.classList.add("day--free");var sm=document.createElement("small");sm.textContent="£"+rate(t,gs);b.appendChild(sm);lab+=", available, "+money(rate(t,gs))+" per night";}
-      else{b.classList.add("day--taken");b.disabled=true;lab+=", booked";}
-      if(t===cin||t===cout)b.classList.add("day--sel");
-      if(cin&&cout&&t>cin&&t<cout)b.classList.add("day--range");
-      b.setAttribute("aria-label",lab);g.appendChild(b);
-    }
-    w.appendChild(g);return w;
-  }
-  function render(){
-    var box=$("calMonths");box.innerHTML="";var y2=view.m===11?view.y+1:view.y,m2=(view.m+1)%12;
-    box.appendChild(month(view.y,view.m));box.appendChild(month(y2,m2));
-    $("calPrev").disabled=view.y===start.y&&view.m===start.m;
-    var lastD=new Date(LAST);$("calNext").disabled=Date.UTC(y2,m2,1)>=Date.UTC(lastD.getUTCFullYear(),lastD.getUTCMonth(),1);
-    quote();
-  }
-  function li(a,b,cls){var l=document.createElement("li");if(cls)l.className=cls;var x=document.createElement("span");x.textContent=a;var y=document.createElement("span");y.textContent=b;l.appendChild(x);l.appendChild(y);return l;}
-  var last=null;
-  function quote(){
-    var g=+$("qGuests").value,n=cin&&cout?Math.round((cout-cin)/DAY):0,L=$("qLines");L.innerHTML="";
-    $("qIn").textContent=cin?fmt(cin):"Add date";$("qOut").textContent=cout?fmt(cout):"Add date";
-    var wk=RATES?RATES.weekday:null,wd=(wk?Math.min(wk[0],wk[1],wk[2],wk[3],wk[4]):CFG.weekday)+ex(g),we=(wk?Math.min(wk[5],wk[6]):CFG.weekend)+ex(g);
-    if(!n){
-      $("qRate").textContent="";$("qRateLbl").textContent="Add your dates to see the price";
-      $("qDirect").setAttribute("aria-disabled","true");$("qPay").disabled=true;$("qAirbnb").href=CFG.airbnb;
-      $("qWa").href="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent("Hello Darko, I'd like to check availability at Your London Stay.");
-      last=null;return;
-    }
-    var grp={},ord=[],sub=0,disc=0,dl="";for(var t=cin;t<cout;t+=DAY){var r=rate(t,g);sub+=r;if(!grp[r]){grp[r]=0;ord.push(r);}grp[r]++;}
-    for(var i=0;i<CFG.discounts.length;i++){if(n>=CFG.discounts[i][0]){disc=Math.round(sub*CFG.discounts[i][1]*100)/100;dl=(n>=28?"Monthly":"Weekly")+" discount ("+Math.round(CFG.discounts[i][1]*100)+"%)";break;}}
-    var tot=sub-disc;
-    $("qRate").textContent=money(tot/n);$("qRateLbl").textContent="average per night";
-    ord.forEach(function(r){var c=grp[r];L.appendChild(li(money(r)+" × "+c+(c>1?" nights":" night"),money(r*c)));});
-    if(disc)L.appendChild(li(dl,"−"+money(disc),"disc"));
-    var pr=window.ylsPromoInfo;if(pr){var pt=pr.type==="percent"?Math.round(tot*(100-pr.value))/100:Math.min(pr.value,tot);L.appendChild(li("Code "+pr.code+" ("+pr.label+")","−"+money(tot-pt),"disc"));tot=pt;}
-    L.appendChild(li("Total, "+n+(n>1?" nights":" night"),money(tot),"tot"));
-    $("qDirect").setAttribute("aria-disabled","false");$("qPay").disabled=!window.ylsPayOn;
-    $("qAirbnb").href=CFG.airbnb+"?check_in="+key(cin)+"&check_out="+key(cout)+"&adults="+g;
-    var txt="Hello Darko, I'd like to book Your London Stay from "+long(cin)+" to "+long(cout)+" ("+n+(n>1?" nights":" night")+", "+g+(g>1?" guests":" guest")+"). Website price: "+money(tot)+".";
-    $("qWa").href="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent(txt);
-    last={cin:cin,cout:cout,g:g,n:n,tot:tot};
-    if(window.ylsT)ylsT("quote",{in:key(cin),out:key(cout),n:n,g:g,tot:tot},true);
-  }
-  $("calMonths").addEventListener("click",function(e){
-    var b=e.target.closest(".day");if(!b||b.disabled)return;var t=+b.dataset.t,h=$("calHint");
-    if(!cin||cout){if(!free(t))return;cin=t;cout=null;h.textContent="Now select your check-out date.";if(window.ylsT)ylsT("cal_in",{in:key(t)});}
-    else if(t>cin&&t<=maxOut(cin)){var ms=dayO(cin).minStay||1;if(Math.round((t-cin)/DAY)<ms){h.textContent="The minimum stay from this check-in date is "+ms+" nights.";return;}cout=t;h.textContent="Your dates are set. Book now and pay securely, or message us on WhatsApp.";}
-    else if(free(t)){cin=t;h.textContent="Check-in updated. Now select your check-out date.";if(window.ylsT)ylsT("cal_in",{in:key(t)});}
-    else return;
-    render();
-  });
-  function navT(){if(!window.ylsT)return;var a=Date.UTC(view.y,view.m,1),z=Date.UTC(view.y,view.m+2,1),f=0;for(var t=a;t<z;t+=DAY)if(free(t))f++;var m=view.y+"-"+String(view.m+1).padStart(2,"0");ylsT("cal_nav",{m:m,free:f});if(!f)ylsT("cal_none",{m:m},true);}
-  $("calPrev").addEventListener("click",function(){if(--view.m<0){view.m=11;view.y--;}render();navT();});
-  $("calNext").addEventListener("click",function(){if(++view.m>11){view.m=0;view.y++;}render();navT();});
-  window.ylsQuote=function(){return last;};
-  $("qGuests").addEventListener("change",render);
-  $("qDirect").addEventListener("click",function(){
-    if(!last)return;
-    $("fIn").value=key(last.cin);$("fOut").value=key(last.cout);$("fGuests").value=String(last.g);
-    if(!$("fMsg").value)$("fMsg").value="I'd like to book "+long(last.cin)+" to "+long(last.cout)+" for "+last.g+(last.g>1?" guests":" guest")+" ("+last.n+(last.n>1?" nights":" night")+", website price "+money(last.tot)+").";
-    setTimeout(function(){$("fName").focus({preventScroll:true});},600);
-  });
-  (function nextFree(){
-    var runs=[],st=null,t=TODAY;for(;t<=LAST&&runs.length<3;t+=DAY){if(free(t)){if(st===null)st=t;}else if(st!==null){runs.push([st,t]);st=null;}}
-    if(st!==null&&runs.length<3)runs.push([st,t]);
-    var el=$("nextFree");
-    if(!runs.length){el.textContent="Fully booked for now. Message us to hear about cancellations.";$("heroNext").textContent="Ask us";return;}
-    el.appendChild(document.createTextNode("Next free: "));
-    runs.forEach(function(r,i){var b=document.createElement("strong"),k=Math.round((r[1]-r[0])/DAY);b.textContent=fmt(r[0],{day:"numeric",month:"short",timeZone:"UTC"})+(k>1?"–"+fmt(r[1],{day:"numeric",month:"short",timeZone:"UTC"}):" (1 night)");el.appendChild(b);if(i<runs.length-1)el.appendChild(document.createTextNode(" · "));});
-    $("heroNext").textContent=fmt(runs[0][0],{day:"numeric",month:"short",timeZone:"UTC"});
-  })();
-  render();
-  fetch("/api/prices",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(r){if(r&&r.weekday&&r.weekday.length===7){RATES=r;render();}}).catch(function(){});
+<script src="js/site-8.js"></script>
 
-  /* contact form */
-  $("cForm").addEventListener("submit",function(e){
-    e.preventDefault();
-    var err=$("fErr"),ok=true,f=this;err.hidden=true;
-    ["fName","fEmail","fMsg"].forEach(function(id){var el=$(id),bad=!el.value.trim()||(id==="fEmail"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value));el.setAttribute("aria-invalid",bad);if(bad)ok=false;});
-    if(!ok){err.textContent="Please add your name, a valid email address and a message.";err.hidden=false;return;}
-    var di=$("fIn").value,dout=$("fOut").value;
-    if(di||dout){
-      var a=di?parse(di):null,z=dout?parse(dout):null,bad="";
-      if(!a||!z)bad="Please add both a check-in and a check-out date, or leave both empty.";
-      else if(z<=a)bad="Your check-out date needs to be after your check-in date.";
-      else if(a<TODAY)bad="Your check-in date is in the past.";
-      else{for(var t=a;t<z;t+=DAY){if(!free(t)){bad="Some of those nights are already booked. Please check the calendar above for free dates.";break;}}}
-      if(bad){$("fIn").setAttribute("aria-invalid","true");$("fOut").setAttribute("aria-invalid","true");err.textContent=bad;err.hidden=false;return;}
-      $("fIn").setAttribute("aria-invalid","false");$("fOut").setAttribute("aria-invalid","false");
-    }
-    if(!$("fOk").checked){err.textContent="Please tick the box so we can reply to you.";err.hidden=false;return;}
-    if($("fHp").value)return;
-    var data={name:$("fName").value.trim(),email:$("fEmail").value.trim(),phone:$("fPhone").value.trim(),check_in:$("fIn").value,check_out:$("fOut").value,guests:$("fGuests").value,message:$("fMsg").value.trim(),_subject:"Website enquiry: "+$("fName").value.trim()+($("fIn").value?" ("+$("fIn").value+" to "+$("fOut").value+")":""),_template:"table",_captcha:"false",_replyto:$("fEmail").value.trim()};
-    var btn=$("fSend"),st=$("fStatus");btn.disabled=true;btn.textContent="Sending…";st.innerHTML="";
-    var summary="Name: "+data.name+"\nEmail: "+data.email+(data.phone?"\nPhone: "+data.phone:"")+(data.check_in?"\nDates: "+data.check_in+" to "+data.check_out:"")+"\nGuests: "+data.guests+"\n\n"+data.message;
-    var timer=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"));},12000);});
-    Promise.race([fetch(CFG.formEndpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(Object.assign({"form-name":"contact"},data)).toString()}),timer])
-    .then(function(r){if(!r.ok)throw new Error("http "+r.status);})
-    .then(function(){if(window.ylsT)ylsT("form_ok",{dates:data.check_in?1:0});if($("fOffer").checked)fetch("/api/lead",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:data.email,name:data.name,sid:window.ylsSid||"",consent:true})}).catch(function(){});var d=document.createElement("div");d.className="status status--ok";d.textContent="Thank you, "+data.name.split(" ")[0]+". Your message is on its way to Darko, who usually replies within the hour.";st.appendChild(d);f.reset();})
-    .catch(function(){
-      if(window.ylsT)ylsT("form_err",{msg:"contact form failed"});
-      var d=document.createElement("div");d.className="status status--warn";
-      var p=document.createElement("p");p.textContent="We couldn't send the form from this page right now. Your message is ready below. Send it on WhatsApp in one tap, or copy it into an email to 4yourlondonstay@gmail.com.";d.appendChild(p);
-      var pre=document.createElement("pre");pre.textContent=summary;d.appendChild(pre);
-      var row=document.createElement("div");row.className="btn-row";
-      var wa=document.createElement("a");wa.className="btn btn--wa";wa.href="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent(summary);wa.target="_blank";wa.rel="noopener";wa.textContent="Send on WhatsApp";row.appendChild(wa);
-      var cp=document.createElement("button");cp.type="button";cp.className="btn btn--line";cp.textContent="Copy message";
-      cp.addEventListener("click",function(){function sel(){var r=document.createRange();r.selectNodeContents(pre);var x=getSelection();x.removeAllRanges();x.addRange(r);cp.textContent="Selected, now copy";}try{navigator.clipboard.writeText(summary).then(function(){cp.textContent="Copied";},sel);}catch(e){sel();}});
-      row.appendChild(cp);d.appendChild(row);st.appendChild(d);
-    })
-    .then(function(){btn.disabled=false;btn.textContent="Send message";});
-  });
-})();
-</script>
-
-<script>
-(function(){
-  var b=document.getElementById("toTop");
-  function t(){b.classList.toggle("on",window.scrollY>600);}
-  window.addEventListener("scroll",t,{passive:true});t();
-  b.addEventListener("click",function(){var r=window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,behavior:r?"auto":"smooth"});var l=document.querySelector(".logo");if(l)l.focus({preventScroll:true});});
-})();
-(function(){
-  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-  var M=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  fetch("/api/reviews").then(function(r){return r.ok?r.json():[];}).then(function(list){
-    if(!list||!list.length)return;
-    var box=document.getElementById("rvLive");
-    list.slice(0,12).forEach(function(v){
-      var f=el("figure","rv");f.appendChild(el("div","rv-stars","★★★★★".slice(0,v.rating)+"☆☆☆☆☆".slice(0,5-v.rating)));
-      f.lastChild.setAttribute("aria-label",v.rating+" out of 5");
-      f.appendChild(el("blockquote",null,"“"+v.text+"”"));
-      var c=el("figcaption");c.appendChild(el("b",null,v.name));var p=(v.stay||"").split("-");c.appendChild(document.createTextNode((p[1]?M[+p[1]-1]+" "+p[0]:"")+" · Verified guest"));f.appendChild(c);
-      if(v.reply){f.appendChild(el("p","small muted","Reply from Darko: "+v.reply));}
-      box.appendChild(f);
-    });
-    document.getElementById("rvLiveWrap").hidden=false;
-  }).catch(function(){});
-  var q=new URLSearchParams(location.search);if(q.get("review")){document.getElementById("rvRef").value=q.get("review").slice(0,40);}
-  var f=document.getElementById("rvForm");
-  f.addEventListener("submit",function(e){
-    e.preventDefault();var err=document.getElementById("rvErr");err.hidden=true;
-    if(!f.checkValidity()||!document.getElementById("rvOk").checked){err.textContent="Please fill in every field, choose a rating, write at least a couple of sentences and tick the box.";err.hidden=false;return;}
-    var btn=document.getElementById("rvSend"),st=document.getElementById("rvStatus");btn.disabled=true;btn.textContent="Sending…";
-    fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(f)).toString()})
-    .then(function(r){if(!r.ok)throw 0;st.innerHTML="";var d=el("div","status status--ok","Thank you! We'll check your review against our bookings and publish it within 3 working days.");st.appendChild(d);f.reset();})
-    .catch(function(){st.innerHTML="";st.appendChild(el("div","status status--warn","Sorry, we couldn't send your review just now. Please try again in a moment, or email it to 4yourlondonstay@gmail.com."));})
-    .then(function(){btn.disabled=false;btn.textContent="Send my review";});
-  });
-})();
-</script>
-<script>
-{const tabs=document.getElementById("galTabs");
-document.querySelectorAll("[data-gal]").forEach(function(a){a.addEventListener("click",function(){var b=tabs&&tabs.querySelector('button[data-f="'+a.dataset.gal+'"]');if(b)b.click();var n=document.getElementById("nav"),bg=document.getElementById("burger");if(n&&n.classList.contains("open")&&bg)bg.click();});});
-document.querySelectorAll(".has-sub>a").forEach(function(a){a.addEventListener("touchstart",function(e){var li=a.parentElement;if(!li.classList.contains("open")&&!document.getElementById("nav").classList.contains("open")){e.preventDefault();li.classList.add("open");}},{passive:false});});}
-</script>
-<script>
-{const pay=document.getElementById("qPay"),msg=document.getElementById("qPayMsg"),pBox=document.getElementById("qPromoBox"),pIn=document.getElementById("qPromo"),pBtn=document.getElementById("qPromoBtn"),pMsg=document.getElementById("qPromoMsg");
-function say(t,bad){msg.hidden=false;msg.textContent=t;msg.classList.toggle("pay__msg--err",!!bad);}
-function psay(t,cls){pMsg.hidden=!t;pMsg.textContent=t||"";pMsg.className="promo__msg"+(cls?" promo__msg--"+cls:"");}
-const sp=new URLSearchParams(location.search),q=sp.get("booking"),sid=sp.get("session");
-const tcode=null;try{sessionStorage.removeItem("ylsTestPay");}catch(e){}
-let stripeOn=false;
-function rerender(){const g=document.getElementById("qGuests");if(g)g.dispatchEvent(new Event("change"));}
-fetch("/api/checkout"+(tcode?"?testpay="+encodeURIComponent(tcode):""),{cache:"no-store"}).then(function(r){return r.json();}).then(function(c){
-  if(!c||!c.enabled)return;stripeOn=true;window.ylsPayOn=true;pay.hidden=false;pBox.hidden=false;
-  if(sp.get("promo")){pIn.value=sp.get("promo");applyPromo();}
-  const L=window.ylsQuote&&window.ylsQuote();pay.disabled=!L;
-  document.getElementById("qDirect").hidden=true;
-}).catch(function(){});
-async function applyPromo(){
-  const code=pIn.value.trim().toUpperCase();
-  if(!code){window.ylsPromoInfo=null;psay("");rerender();return;}
-  pBtn.disabled=true;
-  try{const r=await fetch("/api/checkout?promo="+encodeURIComponent(code),{cache:"no-store"});const d=await r.json();
-    if(d.valid){window.ylsPromoInfo={code:code,type:d.type,value:d.value,label:d.label};psay("Code "+code+" applied: "+d.label+".","ok");if(window.ylsT)ylsT("clk",{t:"promo_ok"});}
-    else{window.ylsPromoInfo=null;psay("This code is not valid.","err");}}
-  catch(e){psay("Could not check the code. Please try again.","err");}
-  pBtn.disabled=false;rerender();}
-pBtn.addEventListener("click",applyPromo);
-pIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();applyPromo();}});
-if(q==="success"){
-  const esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
-  const fd=function(k){const t=Date.parse(k+"T00:00:00Z");return isNaN(t)?k:new Date(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});};
-  const copy=document.getElementById("heroCopy"),card=document.getElementById("heroCard");
-  const lead="Your booking request and card hold are confirmed. Check your email; we'll confirm your dates shortly.";
-  const paint=function(b){
-    const name=b&&b.first_name?", "+esc(b.first_name):"";
-    copy.innerHTML='<p class="eyebrow">Booking received'+(b&&b.ref?" · "+esc(b.ref):"")+'</p><h1 id="cfH" tabindex="-1">Thank you'+name+'<em>!</em></h1><p>'+lead+'</p><div class="btn-row"><a class="btn btn--light" href="https://wa.me/447848108122" target="_blank" rel="noopener">WhatsApp Darko</a><a class="btn btn--ghost" href="/">Back to the website</a></div>';
-    if(b&&b.ok){card.setAttribute("aria-label","Your booking");
-      card.innerHTML='<div class="card-q__price"><b>'+esc(b.amount)+'</b><span>held on your card</span></div><dl class="cf-dl"><dt>Reference</dt><dd>'+esc(b.ref)+'</dd><dt>Check-in</dt><dd>'+esc(fd(b.check_in))+'</dd><dt>Check-out</dt><dd>'+esc(fd(b.check_out))+'</dd><dt>Guests</dt><dd>'+esc(b.guests)+' · '+esc(b.nights)+(b.nights=="1"?" night":" nights")+'</dd>'+(b.code?'<dt>Code</dt><dd>'+esc(b.code)+'</dd>':'')+'</dl><p class="cf-next">Your card is only held. We confirm your dates by email or WhatsApp, usually within the hour, and only then take the payment. If we can\'t confirm, the hold is released.'+(b.email?' Confirmation sent to '+esc(b.email)+' (check spam).':'')+'</p>';}
-  };
-  paint(null);window.scrollTo(0,0);
-  // Clean the address bar so a refresh shows the normal homepage again.
-  try{history.replaceState(null,"",location.pathname);}catch(e){}const h0=document.getElementById("cfH");if(h0)h0.focus({preventScroll:true});
-  if(window.ylsT)ylsT("booked",{});
-  if(sid)fetch("/api/booking?session_id="+encodeURIComponent(sid),{cache:"no-store"}).then(function(r){return r.json();}).then(function(b){
-    if(!b||!b.ok)return;paint(b);
-    if(b.notify&&b.notify.to){let sent=false;try{sent=localStorage.getItem("ylsMail_"+sid)==="1";}catch(e){}
-      if(!sent)fetch("https://formsubmit.co/ajax/"+encodeURIComponent(b.notify.to),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(b.notify.data)})
-        .then(function(r){if(r.ok){try{localStorage.setItem("ylsMail_"+sid,"1");}catch(e){}}}).catch(function(){});}
-  }).catch(function(){});
-}
-if(q==="cancelled"){say("Payment was cancelled. Your card has not been charged.",true);if(window.ylsT)ylsT("pay_cancel",{});
-  window.addEventListener("load",function(){const b=document.getElementById("book");if(b)b.scrollIntoView();});}
-const kd=function(t){return new Date(t).toISOString().slice(0,10);};
-async function goStripe(btn){
-  const L=window.ylsQuote&&window.ylsQuote();
-  if(!L)return;
-  if(window.ylsT)ylsT("pay_click",{in:kd(L.cin),n:L.n,tot:L.tot});
-  btn.disabled=true;const lbl=btn.textContent;btn.textContent="Opening secure payment…";
-  try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({checkIn:kd(L.cin),checkOut:kd(L.cout),guests:L.g,promo:window.ylsPromoInfo?window.ylsPromoInfo.code:undefined,testCode:tcode||undefined})});
-    const d=await r.json();if(r.ok&&d.url){if(window.ylsT)ylsT("pay_redirect",{tot:L.tot});setTimeout(function(){location.href=d.url;},150);return;}const em=d.error||"Something went wrong. Please message us.";if(window.ylsT)ylsT("pay_err",{msg:em,st:r.status});closeCx();say(em,true);}
-  catch(e){if(window.ylsT)ylsT("pay_err",{msg:"connection"});closeCx();say("Connection problem. Please try again or message us.",true);}
-  btn.disabled=false;btn.textContent=lbl;}
-/* Crypto payment (10% off): QR + address, guest uploads a screenshot of the transaction. Settings live in Netlify env (see netlify/functions/crypto.mjs). */
-const cx=document.getElementById("cx"),cxE=function(i){return document.getElementById(i);};let cxCfg=null,cxLast=null,cxQ=null;
-fetch("/api/crypto",{cache:"no-store"}).then(function(r){return r.json();}).then(function(c){
-  if(!c||!c.enabled)return;cxCfg=c;pay.hidden=false;pBox.hidden=false;
-  const L=window.ylsQuote&&window.ylsQuote();pay.disabled=!L;window.ylsPayOn=true;
-  document.getElementById("qDirect").hidden=true;
-}).catch(function(){});
-function loadQr(cb){if(window.qrcode)return cb();const sc=document.createElement("script");sc.src="/js/qrcode.js";sc.onload=cb;sc.onerror=function(){cxE("cxQr").hidden=true;};document.head.appendChild(sc);}
-function closeCx(){if(cx.hidden)return;cx.hidden=true;document.body.style.overflow="";if(cxLast)cxLast.focus();}
-function cxErr(t){const m=cxE("cxMsg");m.hidden=!t;m.textContent=t||"";}
-async function openCx(){
-  const L=window.ylsQuote&&window.ylsQuote();if(!L)return;
-  cxLast=document.activeElement;cxQ=L;cx.hidden=false;document.body.style.overflow="hidden";cxE("cxH").focus();
-  cxE("cxSum").textContent=new Date(L.cin).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})+" to "+new Date(L.cout).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})+" · "+L.n+(L.n>1?" nights":" night")+" · "+L.g+(L.g>1?" guests":" guest");
-  cxE("cxCard").hidden=!stripeOn;cxE("cxCardGbp").textContent="£"+(Math.round(L.tot*100)/100).toFixed(2);
-  cxE("cxCH").textContent="Pay with crypto and save "+cxCfg.discount+"%";cxE("cxCoin").textContent=cxCfg.coin;cxE("cxNet").textContent=cxCfg.network;cxE("cxAddr").textContent=cxCfg.address;
-  cxE("cxGbp").textContent="…";cxE("cxFull").textContent="";cxE("cxAmt").textContent="Calculating your crypto price…";cxErr("");
-  loadQr(function(){try{const qr=qrcode(0,"M");qr.addData(cxCfg.address);qr.make();cxE("cxQr").innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});}catch(e){cxE("cxQr").hidden=true;}});
-  if(window.ylsT)ylsT("cx_open",{in:kd(L.cin),n:L.n});
-  try{const pc=window.ylsPromoInfo?window.ylsPromoInfo.code:"";const r=await fetch("/api/crypto?checkIn="+kd(L.cin)+"&checkOut="+kd(L.cout)+"&guests="+L.g+(pc?"&promo="+encodeURIComponent(pc):""),{cache:"no-store"});const d=await r.json();
-    if(!r.ok||d.error){cxE("cxGbp").textContent="";cxE("cxAmt").textContent=d.error||"Crypto price not available. Please pay by card or message us.";return;}
-    cxE("cxGbp").textContent="£"+d.gbp;cxE("cxFull").textContent="£"+d.full;
-    cxE("cxAmt").textContent=(d.amount?"Send about "+d.amount+" "+cxCfg.coin+" (today's rate), ":"Send the equivalent of £"+d.gbp+" in "+cxCfg.coin+", ")+cxCfg.discount+"% off the card price"+(pc?" (code "+pc+" included)":"")+".";}
-  catch(e){cxE("cxAmt").textContent="Connection problem. Please try again.";}
-}
-cxE("cxClose").addEventListener("click",closeCx);
-cx.addEventListener("click",function(e){if(e.target===cx)closeCx();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCx();});
-cxE("cxStripe").addEventListener("click",function(){goStripe(cxE("cxStripe"));});
-cxE("cxCopy").addEventListener("click",function(){const b=cxE("cxCopy"),a=cxCfg.address;function sel(){const r=document.createRange();r.selectNodeContents(cxE("cxAddr"));const x=getSelection();x.removeAllRanges();x.addRange(r);b.textContent="Selected";}try{navigator.clipboard.writeText(a).then(function(){b.textContent="Copied";if(window.ylsT)ylsT("clk",{t:"cx_copy"});},sel);}catch(e){sel();}});
-function shrink(file){return new Promise(function(res){
-  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size<1.2e6)return res(file);
-  const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=function(){try{const m=1800,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){res(b&&b.size<file.size?new File([b],"screenshot.jpg",{type:"image/jpeg"}):file);},"image/jpeg",.85);}catch(e){res(file);}};
-  img.onerror=function(){URL.revokeObjectURL(u);res(file);};img.src=u;});}
-cxE("cxForm").addEventListener("submit",async function(e){
-  e.preventDefault();const f=e.target,L=cxQ;if(!L)return;cxErr("");
-  if(f.name.value.trim().length<2)return cxErr("Please enter your full name.");
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()))return cxErr("Please enter a valid email address.");
-  const file=cxE("cxFile").files[0];if(!file)return cxErr("Please attach a screenshot of your transaction.");
-  const btn=cxE("cxSend");btn.disabled=true;btn.textContent="Sending…";
-  try{const fd=new FormData(f);fd.set("screenshot",await shrink(file));fd.set("checkIn",kd(L.cin));fd.set("checkOut",kd(L.cout));fd.set("guests",String(L.g));if(window.ylsPromoInfo)fd.set("promo",window.ylsPromoInfo.code);
-    if(fd.get("screenshot").size>5e6){cxErr("The screenshot is too large. Please use a smaller image (under 5 MB).");throw 0;}
-    const r=await fetch("/api/crypto",{method:"POST",body:fd});const d=await r.json();
-    if(!r.ok||!d.ok){cxErr(d.error||"Something went wrong. Please try again or message us.");throw 0;}
-    if(d.notify&&d.notify.to)fetch("https://formsubmit.co/ajax/"+encodeURIComponent(d.notify.to),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(d.notify.data)}).catch(function(){});
-    if(window.ylsT)ylsT("cx_sent",{tot:+d.gbp});
-    const st=cxE("cxStep");st.innerHTML="";const box=document.createElement("div");box.className="cx__done";
-    const h=document.createElement("h3");h.textContent="Thank you! Payment confirmation received";box.appendChild(h);
-    const dl=document.createElement("dl");[["Reference",d.ref],["Dates",d.check_in+" to "+d.check_out],["Guests",d.guests+" · "+d.nights+(d.nights=="1"?" night":" nights")],["Amount","£"+d.gbp+" in "+cxCfg.coin]].forEach(function(x){const t=document.createElement("dt");t.textContent=x[0];const v=document.createElement("dd");v.textContent=x[1];dl.appendChild(t);dl.appendChild(v);});box.appendChild(dl);
-    const p=document.createElement("p");p.className="cx__note";p.textContent="We're checking your payment now and will confirm your dates by email or WhatsApp, usually within a few hours. A copy has been sent to "+d.email+" (check spam).";box.appendChild(p);
-    const w=document.createElement("a");w.className="btn btn--wa";w.href="https://wa.me/447848108122?text="+encodeURIComponent("Hello Darko, I've paid for my booking "+d.ref+" with crypto.");w.target="_blank";w.rel="noopener";w.textContent="WhatsApp Darko";box.appendChild(w);
-    st.appendChild(box);cxE("cxCard").hidden=true;return;
-  }catch(x){if(x!==0){if(window.ylsT)ylsT("cx_err",{});cxErr("Connection problem. Please try again or message us.");}}
-  btn.disabled=false;btn.textContent="Confirm my payment";});
-pay.addEventListener("click",function(){if(cxCfg)openCx();else goStripe(pay);});}
-</script>
-
-<script>
-/* Pop-up calendar for the hero booking box */
-(function(){
-  var pop=document.getElementById("calPop");if(!pop)return;
-  var bIn=document.getElementById("qInBtn"),bOut=document.getElementById("qOutBtn"),card=document.getElementById("heroCard"),seen=false;
-  function set(v){pop.hidden=!v;bIn.setAttribute("aria-expanded",v);bOut.setAttribute("aria-expanded",v);document.body.classList.toggle("cal-open",v);}
-  function open(){set(true);if(!seen&&window.ylsT){seen=true;ylsT("sec",{id:"book"},true);}}
-  function close(){if(!pop.hidden)set(false);}
-  bIn.addEventListener("click",function(){pop.hidden?open():close();});
-  bOut.addEventListener("click",open);
-  document.getElementById("calClose").addEventListener("click",function(){close();bIn.focus();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!pop.hidden){close();bIn.focus();}});
-  document.addEventListener("click",function(e){if(pop.hidden)return;var path=e.composedPath?e.composedPath():[];if(path.indexOf(pop)>-1||path.indexOf(bIn)>-1||path.indexOf(bOut)>-1)return;close();});
-  var out=document.getElementById("qOut");
-  new MutationObserver(function(){if(out.textContent!=="Add date"&&!pop.hidden)setTimeout(close,450);}).observe(out,{childList:true,characterData:true,subtree:true});
-  /* Every "Check availability" link goes to the box at the top and opens the calendar */
-  document.addEventListener("click",function(e){var a=e.target.closest('a[href="#book"]');if(!a||!card.contains(bIn))return;e.preventDefault();
-    var nav=document.getElementById("nav");if(nav)nav.classList.remove("open");
-    var r=window.matchMedia("(prefers-reduced-motion: reduce)").matches,top=card.getBoundingClientRect().top+scrollY-100;
-    window.scrollTo({top:Math.max(0,top),behavior:r?"auto":"smooth"});setTimeout(open,r?0:450);});
-})();
-</script>
-
-<script>
-/* Gallery page: opened from the menu and "See the apartment", closed with ×, Esc or Back */
-(function(){
-  var g=document.getElementById("gallery");if(!g)return;var last=null,pushed=false;
-  function open(){if(!g.hidden)return;last=document.activeElement;g.hidden=false;document.body.classList.add("gal-open");g.scrollTop=0;
-    try{history.pushState({gal:1},"","#gallery");pushed=true;}catch(e){}
-    var x=document.getElementById("galClose");if(x)x.focus({preventScroll:true});if(window.ylsT)ylsT("sec",{id:"gallery"},true);}
-  function hide(){if(g.hidden)return;g.hidden=true;document.body.classList.remove("gal-open");if(last&&last.focus)last.focus({preventScroll:true});}
-  function close(){if(g.hidden)return;if(pushed){pushed=false;history.back();}else{hide();try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}}}
-  document.addEventListener("click",function(e){var a=e.target.closest('a[href="#gallery"]');if(!a)return;e.preventDefault();
-    var n=document.getElementById("nav");if(n&&n.classList.contains("open")){var bg=document.getElementById("burger");if(bg)bg.click();}open();});
-  document.getElementById("galClose").addEventListener("click",close);
-  document.addEventListener("keydown",function(e){var lb=document.getElementById("lb");if(e.key==="Escape"&&!g.hidden&&(!lb||lb.hidden))close();});
-  addEventListener("popstate",function(){if(location.hash!=="#gallery")hide();});
-  addEventListener("hashchange",function(){if(location.hash==="#gallery"){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}open();}});
-  if(location.hash==="#gallery"){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}open();}
-})();
-</script>
-
-<script>
-/* keep the highlights strip on the first screen: hero height follows the strip's real height */
-(function(){var p=document.querySelector(".proof");if(!p)return;function f(){document.documentElement.style.setProperty("--proof-h",p.offsetHeight+"px");}f();addEventListener("resize",f);addEventListener("load",f);})();
-</script>
+<script src="js/site-9.js"></script>
 </body></html>

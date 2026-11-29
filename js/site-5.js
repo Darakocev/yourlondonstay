@@ -1,0 +1,3 @@
+{const tabs=document.getElementById("galTabs");
+document.querySelectorAll("[data-gal]").forEach(function(a){a.addEventListener("click",function(){var b=tabs&&tabs.querySelector('button[data-f="'+a.dataset.gal+'"]');if(b)b.click();var n=document.getElementById("nav"),bg=document.getElementById("burger");if(n&&n.classList.contains("open")&&bg)bg.click();});});
+document.querySelectorAll(".has-sub>a").forEach(function(a){a.addEventListener("touchstart",function(e){var li=a.parentElement;if(!li.classList.contains("open")&&!document.getElementById("nav").classList.contains("open")){e.preventDefault();li.classList.add("open");}},{passive:false});});}
