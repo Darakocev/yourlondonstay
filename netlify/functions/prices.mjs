@@ -1,27 +1,11 @@
-// Public prices for the website calendar (edited in /admin). GET /api/prices
-import { getStore } from "@netlify/blobs";
-export default async () => {
-  const c = (await getStore("prices").get("config", { type: "json" }).catch(() => null)) || {};
-  return new Response(JSON.stringify({ weekday: c.weekday, weekend: c.weekend, min_stay: c.min_stay, overrides: c.overrides || {} }),
-    { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
-};
 // Nightly prices set by the owner.
 // GET  /api/prices            -> public rates (the booking calendar reads these)
-// POST /api/prices?login=1    -> checks the password
-// PUT  /api/prices            -> saves rates; needs header "x-admin-key" equal to ADMIN_PASSWORD
-//                                (or STATS_KEY if ADMIN_PASSWORD is not set)
+// PUT  /api/prices            -> saves rates; needs the /admin login token (Authorization: Bearer)
 import { getStore } from "@netlify/blobs";
-import { createHash, timingSafeEqual } from "node:crypto";
 import { DEFAULT_RATES, loadRates } from "../lib/pricing.mjs";
+import { verify } from "../lib/admin-auth.mjs";
 
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-
-const okPassword = (given) => {
-  const real = process.env.ADMIN_PASSWORD || process.env.STATS_KEY || "";
-  if (!real || !given) return false;
-  const h = (x) => createHash("sha256").update(String(x)).digest();
-  return timingSafeEqual(h(given), h(real));
-};
 
 const num = (v, lo, hi) => (Number.isFinite(+v) && +v >= lo && +v <= hi ? Math.round(+v) : null);
 
@@ -43,8 +27,7 @@ function clean(input) {
 
 export default async (req) => {
   if (req.method === "GET") return json(await loadRates());
-  if (!process.env.ADMIN_PASSWORD && !process.env.STATS_KEY) return json({ error: "Set ADMIN_PASSWORD in Netlify." }, 503);
-  if (!okPassword(req.headers.get("x-admin-key"))) return json({ error: "Wrong password." }, 401);
+  if (!(await verify(req))) return json({ error: "Please sign in at /admin." }, 401);
   if (req.method === "POST" && new URL(req.url).searchParams.has("login")) return json({ ok: true });
   if (req.method === "PUT") {
     let body; try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
