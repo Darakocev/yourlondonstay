@@ -1,7 +1,7 @@
 // Login for /admin. One user: "Admin".
 // The password is kept only as a scrypt hash. To change it, set ADMIN_PASSWORD_HASH in Netlify
 // (generate with: node -e "const c=require('crypto'),s=c.randomBytes(16);console.log('scrypt:15:'+s.toString('hex')+':'+c.scryptSync(process.argv[1],s,32,{N:2**15,r:8,p:1,maxmem:64<<20}).toString('hex'))" "NEW-PASSWORD")
-import { scryptSync, timingSafeEqual, createHmac, randomBytes } from "node:crypto";
+import { scryptSync, timingSafeEqual, createHmac, randomBytes, createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 
 export const ADMIN_USER = "Admin";
@@ -15,14 +15,19 @@ export function checkPassword(pw) {
   return timingSafeEqual(got, Buffer.from(hex, "hex"));
 }
 
-// Signing secret: ADMIN_SECRET env, otherwise a random one created once and kept in Blobs (never in the repo).
+// Signing secret. Must be the same in every function instance, otherwise a fresh login token is
+// rejected on the next request and the dashboard signs you out.
+// 1) ADMIN_SECRET env, 2) derived from server-only secrets already set in Netlify,
+// 3) last resort: one random secret kept in Blobs with strong consistency.
 let cached;
 async function secret() {
-  if (process.env.ADMIN_SECRET) return process.env.ADMIN_SECRET;
   if (cached) return cached;
-  const s = getStore("admin");
+  if (process.env.ADMIN_SECRET) return (cached = process.env.ADMIN_SECRET);
+  const env = ["STRIPE_SECRET_KEY", "STATS_KEY", "ADMIN_PASSWORD", "ANALYTICS_SALT"].map((k) => process.env[k] || "").join("|");
+  if (env.replace(/\|/g, "").length >= 16) return (cached = createHash("sha256").update("yls-admin|" + env).digest("hex"));
+  const s = getStore({ name: "admin", consistency: "strong" });
   cached = await s.get("secret");
-  if (!cached) { cached = randomBytes(32).toString("hex"); await s.set("secret", cached); }
+  if (!cached) { await s.set("secret", randomBytes(32).toString("hex"), { onlyIfNew: true }).catch(() => {}); cached = await s.get("secret"); }
   return cached;
 }
 const sign = async (body) => createHmac("sha256", await secret()).update(body).digest("base64url");
