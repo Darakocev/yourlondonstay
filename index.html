@@ -1065,10 +1065,15 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
   function money(n){return "£"+(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
   var now=new Date(), TODAY=Math.max(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),parse(CFG.updated)), LAST=parse(CFG.lastDate);
   var blocked={};CFG.blocked.forEach(function(r){for(var t=parse(r[0]);t<parse(r[1]);t+=DAY)blocked[key(t)]=1;});
-  function free(t){return t>=TODAY&&t<=LAST&&!blocked[key(t)];}
+  function free(t){return t>=TODAY&&t<=LAST&&!blocked[key(t)]&&!dayO(t).closed;}
   function isWeekend(t){return CFG.weekendNights.indexOf(new Date(t).getUTCDay())>-1;}
   function extra(g){var e=0;for(var i=3;i<=g;i++)e+=CFG.guestExtra[i]||0;return e;}
-  function rate(t,g){return (isWeekend(t)?CFG.weekend:CFG.weekday)+extra(g);}
+  /* Owner prices from /admin/prices.html (loaded from /api/prices; falls back to CFG) */
+  var RATES=null;
+  function dayO(t){return (RATES&&RATES.days&&RATES.days[key(t)])||{};}
+  function ex(g){var x=RATES?RATES.guestExtra:CFG.guestExtra,e=0;for(var i=3;i<=g;i++)e+=+(x&&x[i])||0;return e;}
+  function base(t){var o=dayO(t);if(o.p!=null)return o.p;return RATES?RATES.weekday[new Date(t).getUTCDay()]:(isWeekend(t)?CFG.weekend:CFG.weekday);}
+  function rate(t,g){return base(t)+ex(g);}
   function maxOut(t){while(free(t))t+=DAY;return t;}
 
   /* header & menu */
@@ -1138,7 +1143,7 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
   function quote(){
     var g=+$("qGuests").value,n=cin&&cout?Math.round((cout-cin)/DAY):0,L=$("qLines");L.innerHTML="";
     $("qIn").textContent=cin?fmt(cin):"Add date";$("qOut").textContent=cout?fmt(cout):"Add date";
-    var wd=CFG.weekday+extra(g),we=CFG.weekend+extra(g);
+    var wk=RATES?RATES.weekday:null,wd=(wk?Math.min(wk[0],wk[1],wk[2],wk[3],wk[4]):CFG.weekday)+ex(g),we=(wk?Math.min(wk[5],wk[6]):CFG.weekend)+ex(g);
     if(!n){
       $("qRate").textContent=money(wd);$("qRateLbl").textContent="per night, from";
       L.appendChild(li("Weeknights (Sun–Thu)",money(wd)));L.appendChild(li("Fri & Sat nights",money(we)));
@@ -1146,13 +1151,11 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
       $("qWa").href="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent("Hello Darko, I'd like to check availability at Your London Stay.");
       last=null;return;
     }
-    var cW=0,cE=0;for(var t=cin;t<cout;t+=DAY){if(isWeekend(t))cE++;else cW++;}
-    var sub=cW*wd+cE*we,disc=0,dl="";
+    var grp={},ord=[],sub=0,disc=0,dl="";for(var t=cin;t<cout;t+=DAY){var r=rate(t,g);sub+=r;if(!grp[r]){grp[r]=0;ord.push(r);}grp[r]++;}
     for(var i=0;i<CFG.discounts.length;i++){if(n>=CFG.discounts[i][0]){disc=Math.round(sub*CFG.discounts[i][1]*100)/100;dl=(n>=28?"Monthly":"Weekly")+" discount ("+Math.round(CFG.discounts[i][1]*100)+"%)";break;}}
     var tot=sub-disc;
     $("qRate").textContent=money(tot/n);$("qRateLbl").textContent="average per night";
-    if(cW)L.appendChild(li(money(wd)+" × "+cW+(cW>1?" weeknights":" weeknight"),money(cW*wd)));
-    if(cE)L.appendChild(li(money(we)+" × "+cE+(cE>1?" weekend nights":" weekend night"),money(cE*we)));
+    ord.forEach(function(r){var c=grp[r];L.appendChild(li(money(r)+" × "+c+(c>1?" nights":" night"),money(r*c)));});
     if(disc)L.appendChild(li(dl,"−"+money(disc),"disc"));
     var pr=window.ylsPromoInfo;if(pr){var pt=pr.type==="percent"?Math.round(tot*(100-pr.value))/100:Math.min(pr.value,tot);L.appendChild(li("Code "+pr.code+" ("+pr.label+")","−"+money(tot-pt),"disc"));tot=pt;}
     L.appendChild(li("Total, "+n+(n>1?" nights":" night"),money(tot),"tot"));
@@ -1166,7 +1169,7 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
   $("calMonths").addEventListener("click",function(e){
     var b=e.target.closest(".day");if(!b||b.disabled)return;var t=+b.dataset.t,h=$("calHint");
     if(!cin||cout){if(!free(t))return;cin=t;cout=null;h.textContent="Now select your check-out date.";if(window.ylsT)ylsT("cal_in",{in:key(t)});}
-    else if(t>cin&&t<=maxOut(cin)){cout=t;h.textContent="Your dates are set. Book now and pay securely, or message us on WhatsApp.";}
+    else if(t>cin&&t<=maxOut(cin)){var ms=dayO(cin).minStay||1;if(Math.round((t-cin)/DAY)<ms){h.textContent="The minimum stay from this check-in date is "+ms+" nights.";return;}cout=t;h.textContent="Your dates are set. Book now and pay securely, or message us on WhatsApp.";}
     else if(free(t)){cin=t;h.textContent="Check-in updated. Now select your check-out date.";if(window.ylsT)ylsT("cal_in",{in:key(t)});}
     else return;
     render();
@@ -1192,6 +1195,7 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
     $("heroNext").textContent=fmt(runs[0][0],{day:"numeric",month:"short",timeZone:"UTC"});
   })();
   render();
+  fetch("/api/prices",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(r){if(r&&r.weekday&&r.weekday.length===7){RATES=r;render();}}).catch(function(){});
 
   /* contact form */
   $("cForm").addEventListener("submit",function(e){
