@@ -1,11 +1,35 @@
-# yourlondonstay
-## Crypto payment (10% off)
+# YourLondonStay – Admin panel za ceni
 
-The booking box opens a "How would you like to pay?" window: crypto on the left (QR code, wallet address, screenshot upload), card (Stripe) on the right.
-Works without any setup. Optional overrides in Netlify → Site configuration → Environment variables, then redeploy:
+Admin panel na `yourlondonstay.com/admin` kade se najavuvate so lozinka i gi menuvate cenite za sekoj den, mesec i godina.
 
-- `CRYPTO_ADDRESS` – wallet address guests pay to (default: owner's BNB Chain wallet `0x359B8Ef705f59ccdf84906Bb685FE130489f32C1`, set in `netlify/functions/crypto.mjs`)
-- `CRYPTO_COIN` – default `USDT` · `CRYPTO_NETWORK` – default `BNB Smart Chain (BEP20)` · `CRYPTO_DISCOUNT` – default `10`
-- `CRYPTO_ENABLED=false` hides crypto without removing the address
+## Što sodrži
+| Fajl | Namena |
+|---|---|
+| `admin/index.html` | Admin panel (kalendar, najava, standardni ceni po den od nedelata, doplata za 3–4 gosti, zatvoreni denovi, min. prestoj, +/- %) |
+| `netlify/functions/prices.mjs` | API: GET = javni ceni, PUT = zacuvuvanje (samo so lozinka). Podatocite se vo Netlify Blobs |
+| `assets/pricing.js` | Pomošna skripta za booking stranicata: `YLSPricing.load()` → `nightly(datum, gosti)` i `quote(checkIn, checkOut, gosti)` |
+| `package.json` | Zavisnost `@netlify/blobs` |
 
-Each crypto booking emails the owner (FormSubmit) with a private link to the guest's transaction screenshot (stored in Netlify Blobs, store `crypto-proofs`). The calendar is not blocked automatically: check the payment in the wallet, then confirm the dates and block them in Lodgify/Airbnb.
+## Postavuvanje (5 minuti)
+1. Kopirajte gi fajlovite vo root na postoečkiot projekt na sajtot (pokraj `index.html`). Ništo postoečko ne se prebrišuva.
+2. Netlify → Site configuration → Environment variables → dodadete `ADMIN_PASSWORD` = silna lozinka (min. 16 znaci). Nikogaš ne ja stavajte vo kodot.
+3. Deploy. Otvorete `https://yourlondonstay.com/admin/`.
+4. Na booking stranicata zamenete gi fiksnite £125 / £152 so:
+   ```html
+   <script src="/assets/pricing.js"></script>
+   <script>
+     YLSPricing.load().then(P => {
+       const q = P.quote("2027-01-13", "2027-01-16", 2); // q.total, q.nights, q.ok
+     });
+   </script>
+   ```
+
+## Kako raboti cenata
+- Cena za 1–2 gosti = rachno postavena cena za toj den, ako ja ima; inaku standardnata cena za denot od nedelata.
+- 3 i 4 gosti = cena + doplata × (gosti − 2).
+- Zatvoren den = ne moze da se rezervira. Min. prestoj se proveruva na denot na doagjanje.
+
+## Bezbednost
+- Lozinkata se proveruva na serverot (timing-safe), ne vo prelistuvačot.
+- `/admin` ima `noindex`, Google ne go prikazuva.
+- Ako Lodgify ostane glaven kanal za ceni, odlučete koj sistem e "izvorot na vistina" za da nema dvojni ceni.
