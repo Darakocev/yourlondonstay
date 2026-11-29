@@ -918,7 +918,6 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
         <div class="field"><label for="fMsg">Message</label><textarea id="fMsg" name="message" required placeholder="Tell us about your trip, arrival time or any questions."></textarea></div>
         <div class="hp" aria-hidden="true"><label for="fHp">Leave empty</label><input id="fHp" name="_honey" tabindex="-1" autocomplete="off"></div>
         <label class="check"><input type="checkbox" id="fOk" required><span>I agree that Your London Stay may use these details to reply to my enquiry. See our <a href="#privacy">privacy notice</a>.</span></label>
-        <label class="check"><input type="checkbox" id="fOffer"><span>Optional: email me a one-time 5% discount code for a direct booking. You can unsubscribe any time.</span></label>
         <p class="err" id="fErr" role="alert" hidden></p>
         <button class="btn btn--primary" type="submit" id="fSend">Send message</button>
         <div id="fStatus" aria-live="polite"></div>
@@ -1018,7 +1017,7 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
 <script>
 /* Visitor analytics: no cookies, nothing stored on your device. Sends anonymous page events to our own server. */
 (function(){
-  var sid=window.ylsSid=Math.random().toString(36).slice(2,12),q=[],t0=Date.now(),hid=0,hidAt=0,maxS=0,sent={};
+  var sid=Math.random().toString(36).slice(2,12),q=[],t0=Date.now(),hid=0,hidAt=0,maxS=0,sent={};
   function flush(beacon){while(q.length){var b=JSON.stringify(q.splice(0,20));try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon("/api/t",new Blob([b],{type:"text/plain"}));}else{fetch("/api/t",{method:"POST",body:b,keepalive:true,headers:{"content-type":"text/plain"}});}}catch(e){}}}
   var tm=null;
   window.ylsT=function(e,d,once){if(once){var k=e+JSON.stringify(d||{});if(sent[k])return;sent[k]=1;}q.push({e:e,sid:sid,d:d||{}});clearTimeout(tm);tm=setTimeout(flush,1500);if(q.length>=10)flush();};
@@ -1066,10 +1065,6 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
   function money(n){return "£"+(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
   var now=new Date(), TODAY=Math.max(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),parse(CFG.updated)), LAST=parse(CFG.lastDate);
   var blocked={};CFG.blocked.forEach(function(r){for(var t=parse(r[0]);t<parse(r[1]);t+=DAY)blocked[key(t)]=1;});
-  function free(t){var o=OV[key(t)];return t>=TODAY&&t<=LAST&&(o?!o.b:!blocked[key(t)]);}
-  function isWeekend(t){return CFG.weekendNights.indexOf(new Date(t).getUTCDay())>-1;}
-  function extra(g){var e=0;for(var i=3;i<=g;i++)e+=CFG.guestExtra[i]||0;return e;}
-  var OV={};function rate(t,g){var o=OV[key(t)];return (o&&o.p>0?o.p:(isWeekend(t)?CFG.weekend:CFG.weekday))+extra(g);}
   function free(t){return t>=TODAY&&t<=LAST&&!blocked[key(t)]&&!dayO(t).closed;}
   function isWeekend(t){return CFG.weekendNights.indexOf(new Date(t).getUTCDay())>-1;}
   function extra(g){var e=0;for(var i=3;i<=g;i++)e+=CFG.guestExtra[i]||0;return e;}
@@ -1156,8 +1151,6 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
       $("qWa").href="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent("Hello Darko, I'd like to check availability at Your London Stay.");
       last=null;return;
     }
-    var cW=0,cE=0;for(var t=cin;t<cout;t+=DAY){if(isWeekend(t))cE++;else cW++;}
-    var sub=0,disc=0,dl="";for(var t2=cin;t2<cout;t2+=DAY)sub+=rate(t2,g);
     var grp={},ord=[],sub=0,disc=0,dl="";for(var t=cin;t<cout;t+=DAY){var r=rate(t,g);sub+=r;if(!grp[r]){grp[r]=0;ord.push(r);}grp[r]++;}
     for(var i=0;i<CFG.discounts.length;i++){if(n>=CFG.discounts[i][0]){disc=Math.round(sub*CFG.discounts[i][1]*100)/100;dl=(n>=28?"Monthly":"Weekly")+" discount ("+Math.round(CFG.discounts[i][1]*100)+"%)";break;}}
     var tot=sub-disc;
@@ -1202,8 +1195,6 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
     $("heroNext").textContent=fmt(runs[0][0],{day:"numeric",month:"short",timeZone:"UTC"});
   })();
   render();
-  /* prices edited in /admin */
-  fetch("/api/prices",{cache:"no-store"}).then(function(r){return r.json();}).then(function(p){if(p.weekday)CFG.weekday=+p.weekday;if(p.weekend)CFG.weekend=+p.weekend;OV=p.overrides||{};render();}).catch(function(){});
   fetch("/api/prices",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(r){if(r&&r.weekday&&r.weekday.length===7){RATES=r;render();}}).catch(function(){});
 
   /* contact form */
@@ -1230,7 +1221,7 @@ window.addEventListener("load",function(){if(new URLSearchParams(location.search
     var timer=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"));},12000);});
     Promise.race([fetch(CFG.formEndpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(Object.assign({"form-name":"contact"},data)).toString()}),timer])
     .then(function(r){if(!r.ok)throw new Error("http "+r.status);})
-    .then(function(){if(window.ylsT)ylsT("form_ok",{dates:data.check_in?1:0});if($("fOffer").checked)fetch("/api/lead",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:data.email,name:data.name,sid:window.ylsSid||"",consent:true})}).catch(function(){});var d=document.createElement("div");d.className="status status--ok";d.textContent="Thank you, "+data.name.split(" ")[0]+". Your message is on its way to Darko, who usually replies within the hour.";st.appendChild(d);f.reset();})
+    .then(function(){if(window.ylsT)ylsT("form_ok",{dates:data.check_in?1:0});var d=document.createElement("div");d.className="status status--ok";d.textContent="Thank you, "+data.name.split(" ")[0]+". Your message is on its way to Darko, who usually replies within the hour.";st.appendChild(d);f.reset();})
     .catch(function(){
       if(window.ylsT)ylsT("form_err",{msg:"contact form failed"});
       var d=document.createElement("div");d.className="status status--warn";
@@ -1298,7 +1289,6 @@ let stripeOn=false;
 function rerender(){const g=document.getElementById("qGuests");if(g)g.dispatchEvent(new Event("change"));}
 fetch("/api/checkout"+(tcode?"?testpay="+encodeURIComponent(tcode):""),{cache:"no-store"}).then(function(r){return r.json();}).then(function(c){
   if(!c||!c.enabled)return;stripeOn=true;window.ylsPayOn=true;pay.hidden=false;pBox.hidden=false;
-  if(sp.get("promo")){pIn.value=sp.get("promo");applyPromo();}
   const L=window.ylsQuote&&window.ylsQuote();pay.disabled=!L;
   document.getElementById("qDirect").hidden=true;
 }).catch(function(){});

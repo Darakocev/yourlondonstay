@@ -55,8 +55,7 @@ export default async (req, context) => {
         ? Object.fromEntries(Object.entries(e.d).slice(0, 12).map(([k, v]) => [clip(k, 20), typeof v === "number" ? v : clip(v)]))
         : undefined,
     };
-    const sk = String(e.sid || "x").replace(/[^a-z0-9]/gi, "").slice(0, 16) || "x";
-    const k = `e/${day}/${now.getTime()}-${sk}-${Math.random().toString(36).slice(2, 8)}`;
+    const k = `e/${day}/${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`;
     return store.setJSON(k, rec);
   }));
   return new Response(null, { status: 204 });
