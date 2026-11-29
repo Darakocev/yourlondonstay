@@ -17,11 +17,13 @@ select,input,button{font:inherit;padding:7px 10px;border:1px solid var(--line);b
 .chart{display:flex;align-items:flex-end;gap:3px;height:120px}.chart div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;position:relative}.chart div:hover::after{content:attr(title);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#000;color:#fff;font-size:11px;padding:2px 5px;border-radius:4px;white-space:nowrap}
 </style></head><body>
 <header><h1>YourLondonStay · Website monitoring</h1><div><select id="days"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select> <button id="reload">Refresh</button></div></header>
-<div id="login" class="card"><h2>Password</h2><p class="muted">Enter the STATS_KEY you set in Netlify.</p><form id="lf"><input id="pw" type="password" autocomplete="current-password" style="width:100%"><p><button>Open report</button></p><p id="lerr" class="muted"></p></form></div>
+<div id="login" class="card"><h2>Password</h2><p class="muted">Sign in at <a href="/admin/">/admin</a> first, or enter the STATS_KEY password.</p><form id="lf"><input id="pw" type="password" autocomplete="current-password" style="width:100%"><p><button>Open report</button></p><p id="lerr" class="muted"></p></form></div>
 <main id="app" hidden></main>
 <script>
 (function(){
   var pw="",app=document.getElementById("app");
+  function tok(){try{return sessionStorage.getItem("yls_admin")||"";}catch(e){return "";}}
+  function headers(){var h={};if(tok())h.Authorization="Bearer "+tok();if(pw)h["x-stats-key"]=pw;return h;}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function rows(list,total,cls){var m=Math.max.apply(null,list.map(function(x){return x[1];}).concat(1));return "<table>"+list.map(function(x){return "<tr><td>"+esc(x[0])+"</td><td style='width:35%' class='"+(cls||"")+"'><div class='bar' style='width:"+(x[1]/m*100)+"%'></div></td><td class='n'>"+x[1]+(total?" · "+Math.round(x[1]/total*100)+"%":"")+"</td></tr>";}).join("")+"</table>"||"<p class=muted>No data yet</p>";}
   function card(t,body){return "<div class='card'><h2>"+t+"</h2>"+body+"</div>";}
@@ -41,12 +43,13 @@ select,input,button{font:inherit;padding:7px 10px;border:1px solid var(--line);b
     app.innerHTML=h;
   }
   function load(){
-    fetch("/api/stats?days="+document.getElementById("days").value,{headers:{"x-stats-key":pw}}).then(function(r){return r.json().then(function(j){return [r.ok,j];});}).then(function(x){
+    fetch("/api/stats?days="+document.getElementById("days").value,{headers:headers()}).then(function(r){return r.json().then(function(j){return [r.ok,j];});}).then(function(x){
       if(!x[0]){document.getElementById("lerr").textContent=x[1].error||"Error";document.getElementById("login").hidden=false;app.hidden=true;return;}
       document.getElementById("login").hidden=true;app.hidden=false;draw(x[1]);
     }).catch(function(){document.getElementById("lerr").textContent="Connection problem";});
   }
   document.getElementById("lf").addEventListener("submit",function(e){e.preventDefault();pw=document.getElementById("pw").value;load();});
   document.getElementById("reload").addEventListener("click",load);document.getElementById("days").addEventListener("change",load);
+  if(tok())load();
 })();
 </script></body></html>

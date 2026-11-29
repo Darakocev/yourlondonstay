@@ -10,6 +10,7 @@
 //   CRYPTO_ENABLED   set to "false" to hide crypto without removing the address
 import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import { throttled } from "../lib/throttle.mjs";
 import { key, priceStay, promoFor, normCode, applyPromo, loadRates } from "../lib/pricing.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -56,7 +57,7 @@ const quote = async (c, d) => {
 const clean = (v, max = 200) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 const IMG = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };
 
-export default async (req) => {
+export default async (req, ctx) => {
   const c = conf();
   const u = new URL(req.url);
   const proofs = () => getStore("crypto-proofs");
@@ -69,7 +70,7 @@ export default async (req) => {
       const got = await proofs().getWithMetadata(id, { type: "arrayBuffer" });
       const want = got?.metadata?.k || "";
       if (!got || want.length !== k.length || !timingSafeEqual(Buffer.from(want), Buffer.from(k))) return new Response("Not found", { status: 404 });
-      return new Response(got.data, { headers: { "content-type": got.metadata.type || "image/jpeg", "cache-control": "private, no-store", "x-robots-tag": "noindex" } });
+      return new Response(got.data, { headers: { "content-type": got.metadata.type || "image/jpeg", "cache-control": "private, no-store", "x-robots-tag": "noindex", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; img-src 'self'; sandbox" } });
     }
     if (!c.enabled) return json({ enabled: false });
     const base = { enabled: true, address: c.address, coin: c.coin, network: c.network, discount: c.discount };
@@ -82,6 +83,7 @@ export default async (req) => {
 
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (!c.enabled) return json({ error: "Crypto payment is not available. Please pay by card or message us." }, 503);
+  if (await throttled("crypto", ctx?.ip, 5, 3600e3)) return json({ error: "Too many uploads. Please try again later or message us." }, 429);
   if (Number(req.headers.get("content-length") || 0) > 5.5e6) return json({ error: "The screenshot is too large. Please use a smaller image (under 5 MB)." }, 413);
 
   let f; try { f = await req.formData(); } catch { return json({ error: "Bad request" }, 400); }
