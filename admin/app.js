@@ -145,6 +145,7 @@ async function Prices() {
   const sel = new Set(); let dirty = false, dragging = false;
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const booked = new Set(); bk.filter(b => b.status !== 'cancelled').forEach(b => { for (let d = new Date(b.check_in + 'T12:00'); iso(d) < b.check_out; d.setDate(d.getDate() + 1)) booked.add(iso(d)); });
+  (R.airbnb || []).forEach(d => booked.add(d)); delete R.airbnb; // Airbnb nights shown as booked, never saved
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   view.innerHTML = `<div class="top"><div><h1>Prices</h1><div class="sub">Nightly rate for 1–2 guests · used by the website calendar, card and crypto checkout</div></div>
     <div style="display:flex;gap:10px;align-items:center"><span class="sub" id="pst">All changes saved</span><button class="btn" id="psave" disabled>Save changes</button></div></div>

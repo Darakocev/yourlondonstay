@@ -20,11 +20,11 @@
   function money(n){return "£"+(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
   var now=new Date(), TODAY=Math.max(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),parse(CFG.updated)), LAST=parse(CFG.lastDate);
   var blocked={};CFG.blocked.forEach(function(r){for(var t=parse(r[0]);t<parse(r[1]);t+=DAY)blocked[key(t)]=1;});
-  function free(t){return t>=TODAY&&t<=LAST&&!blocked[key(t)]&&!dayO(t).closed;}
+  function free(t){return t>=TODAY&&t<=LAST&&!blocked[key(t)]&&!AB[key(t)]&&!dayO(t).closed;}
   function isWeekend(t){return CFG.weekendNights.indexOf(new Date(t).getUTCDay())>-1;}
   function extra(g){var e=0;for(var i=3;i<=g;i++)e+=CFG.guestExtra[i]||0;return e;}
   /* Owner prices from /admin (Prices) (loaded from /api/prices; falls back to CFG) */
-  var RATES=null;
+  var RATES=null, AB={}; /* AB = nights booked on Airbnb (from /api/prices) */
   function dayO(t){return (RATES&&RATES.days&&RATES.days[key(t)])||{};}
   function ex(g){var x=RATES?RATES.guestExtra:CFG.guestExtra,e=0;for(var i=3;i<=g;i++)e+=+(x&&x[i])||0;return e;}
   function base(t){var o=dayO(t);if(o.p!=null)return o.p;return RATES?RATES.weekday[new Date(t).getUTCDay()]:(isWeekend(t)?CFG.weekend:CFG.weekday);}
@@ -149,7 +149,7 @@
     $("heroNext").textContent=fmt(runs[0][0],{day:"numeric",month:"short",timeZone:"UTC"});
   })();
   render();
-  fetch("/api/prices",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(r){if(r&&r.weekday&&r.weekday.length===7){RATES=r;render();}}).catch(function(){});
+  fetch("/api/prices",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(r){if(r&&r.weekday&&r.weekday.length===7){RATES=r;AB={};(r.airbnb||[]).forEach(function(d){AB[d]=1;});render();}}).catch(function(){});
 
   /* contact form */
   $("cForm").addEventListener("submit",function(e){

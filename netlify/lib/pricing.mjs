@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
+import { airbnbNights } from "./airbnb-ical.mjs";
 // Shared price rules for card (checkout.mjs) and crypto (crypto.mjs) bookings.
 // Keep these numbers in sync with CFG in index.html.
 export const CFG = {
@@ -26,9 +27,10 @@ export const DEFAULT_RATES = {
 export async function loadRates() {
   try {
     const { getStore } = await import("@netlify/blobs");
-    const r = await getStore("yls-pricing").get("rates", { type: "json" });
-    return r && Array.isArray(r.weekday) && r.weekday.length === 7 ? { ...DEFAULT_RATES, ...r, days: r.days || {} } : DEFAULT_RATES;
-  } catch { return DEFAULT_RATES; }
+    const [r, airbnb] = await Promise.all([getStore("yls-pricing").get("rates", { type: "json" }), airbnbNights()]);
+    const base = r && Array.isArray(r.weekday) && r.weekday.length === 7 ? { ...DEFAULT_RATES, ...r, days: r.days || {} } : DEFAULT_RATES;
+    return { ...base, airbnb }; // nights booked/blocked on Airbnb (read-only, never saved by /admin)
+  } catch { return { ...DEFAULT_RATES, airbnb: await airbnbNights().catch(() => []) }; }
 }
 export const nightly = (t, g, R = DEFAULT_RATES) => {
   const o = R.days[key(t)] || {};
@@ -44,9 +46,10 @@ export function priceStay(checkIn, checkOut, guests, R = DEFAULT_RATES) {
   if (!(g >= 1 && g <= CFG.maxGuests)) return { error: "Up to 4 guests.", status: 400 };
   const n = Math.round((cout - cin) / DAY);
   if (n > CFG.maxNights) return { error: "For stays over 120 nights, please message us.", status: 400 };
+  const ab = new Set(R.airbnb || []);
   let sub = 0;
   for (let t = cin; t < cout; t += DAY) {
-    if (t < today || t > parse(CFG.lastDate) || blocked.has(key(t)) || (R.days[key(t)] || {}).closed) return { error: "Some of those nights are no longer available. Please choose other dates.", status: 409 };
+    if (t < today || t > parse(CFG.lastDate) || blocked.has(key(t)) || ab.has(key(t)) || (R.days[key(t)] || {}).closed) return { error: "Some of those nights are no longer available. Please choose other dates.", status: 409 };
     sub += nightly(t, g, R);
   }
   const minStay = (R.days[key(cin)] || {}).minStay || 1;
