@@ -11,6 +11,7 @@
 import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { key, priceStay, loadPrices, promoFor, normCode, applyPromo } from "../lib/pricing.mjs";
+import { key, priceStay, promoFor, normCode, applyPromo, loadRates } from "../lib/pricing.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 // Owner's BNB Chain wallet (checked: QR code and EIP-55 checksum). Netlify env CRYPTO_ADDRESS overrides it.
@@ -46,6 +47,7 @@ const coinAmount = (gbp, rate, coin) => {
 };
 const quote = async (c, d) => {
   const P = priceStay(d.checkIn, d.checkOut, d.guests, await loadPrices());
+  const P = priceStay(d.checkIn, d.checkOut, d.guests, await loadRates());
   if (P.error) return P;
   // Discount code first (same as card), then the crypto discount on top.
   const promo = await promoFor(d.promo);

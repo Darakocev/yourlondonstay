@@ -2,6 +2,7 @@
 // The price is recalculated here from the same rules as the website calendar,
 // so a visitor cannot change the amount they pay.
 import { key, priceStay, loadPrices, promoFor, normCode } from "../lib/pricing.mjs";
+import { key, priceStay, promoFor, normCode, loadRates } from "../lib/pricing.mjs";
 // Private test payment: open the site with ?testpay=<TEST_PAY_CODE> to pay a small fixed amount
 // (TEST_PAY_PENCE, default 100 = £1, Stripe minimum is 30p). Works even while PAYMENTS_ENABLED is off,
 // so the owner can test a real card and refund before guests see the button.
@@ -38,6 +39,7 @@ export default async (req) => {
   // Online payment stays closed to guests until PAYMENTS_ENABLED=true in Netlify.
   if (!enabled && !test) return json({ error: "Online payment is not available yet. Please request to book or message us." }, 503);
   const P = priceStay(d.checkIn, d.checkOut, d.guests, await loadPrices());
+  const P = priceStay(d.checkIn, d.checkOut, d.guests, await loadRates());
   if (P.error) return json({ error: P.error }, P.status);
   const { cin, cout, g, n, sub, disc } = P;
   const promo = await promoFor(d.promo);

@@ -15,7 +15,26 @@ export const parse = (k) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k || ""
 export const key = (t) => new Date(t).toISOString().slice(0, 10);
 const blocked = new Set();
 for (const [a, b] of CFG.blocked) for (let t = parse(a); t < parse(b); t += DAY) blocked.add(key(t));
-const extra = (g) => { let e = 0; for (let i = 3; i <= g; i++) e += CFG.guestExtra[i] || 0; return e; };
+
+// Prices set by the owner in /admin/prices.html (Netlify Blobs "yls-pricing", key "rates").
+// Shape: { weekday:[Sun..Sat], guestExtra:{3,4}, days:{ "YYYY-MM-DD": { p, closed, minStay } } }
+export const DEFAULT_RATES = {
+  weekday: [0, 1, 2, 3, 4, 5, 6].map((d) => (CFG.weekendNights.includes(d) ? CFG.weekend : CFG.weekday)),
+  guestExtra: { 3: CFG.guestExtra[3], 4: CFG.guestExtra[4] },
+  days: {},
+};
+export async function loadRates() {
+  try {
+    const { getStore } = await import("@netlify/blobs");
+    const r = await getStore("yls-pricing").get("rates", { type: "json" });
+    return r && Array.isArray(r.weekday) && r.weekday.length === 7 ? { ...DEFAULT_RATES, ...r, days: r.days || {} } : DEFAULT_RATES;
+  } catch { return DEFAULT_RATES; }
+}
+export const nightly = (t, g, R = DEFAULT_RATES) => {
+  const o = R.days[key(t)] || {};
+  let e = 0; for (let i = 3; i <= g; i++) e += (R.guestExtra || {})[i] || 0;
+  return (o.p ?? R.weekday[new Date(t).getUTCDay()]) + e;
+};
 
 // Prices edited in /admin (Netlify Blobs "prices"/"config"): { weekday, weekend, min_stay, overrides: { "YYYY-MM-DD": { p, m, b } } }
 // p = nightly price for 1–2 guests, m = minimum stay when checking in that night, b = 1 blocked / 0 open
@@ -27,6 +46,7 @@ export async function loadPrices() {
 // Returns { cin, cout, g, n, sub, disc } or { error, status }.
 export function priceStay(checkIn, checkOut, guests, A = {}) {
   const ov = A.overrides || {}, wkd = +A.weekday || CFG.weekday, wke = +A.weekend || CFG.weekend;
+export function priceStay(checkIn, checkOut, guests, R = DEFAULT_RATES) {
   const cin = parse(checkIn), cout = parse(checkOut), g = Math.floor(Number(guests));
   const now = new Date(), today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   if (!Number.isFinite(cin) || !Number.isFinite(cout) || cout <= cin) return { error: "Please choose valid dates.", status: 400 };
@@ -41,6 +61,11 @@ export function priceStay(checkIn, checkOut, guests, A = {}) {
   }
   const minStay = Math.max(1, +((ov[key(cin)] || {}).m) || +A.min_stay || 1);
   if (n < minStay) return { error: `The minimum stay for that check-in date is ${minStay} nights.`, status: 400 };
+    if (t < today || t > parse(CFG.lastDate) || blocked.has(key(t)) || (R.days[key(t)] || {}).closed) return { error: "Some of those nights are no longer available. Please choose other dates.", status: 409 };
+    sub += nightly(t, g, R);
+  }
+  const minStay = (R.days[key(cin)] || {}).minStay || 1;
+  if (n < minStay) return { error: `The minimum stay from that date is ${minStay} nights.`, status: 400 };
   let disc = 0; for (const [min, p] of CFG.discounts) if (n >= min) { disc = Math.round(sub * p * 100) / 100; break; }
   return { cin, cout, g, n, sub, disc };
 }
