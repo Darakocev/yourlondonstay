@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Make an Instagram image (1080x1350 JPEG) for one Airbnb review.
 
-Usage (repo root):  python3 scripts/review_post.py "<review name>" "<YYYY-MM-DD>"
+Usage (repo root):  python3 scripts/review_post.py "<review name>" "<YYYY-MM-DD>" [--collage]
+--collage: background is a 2x2 grid of 4 living-room/bedroom photos shown at 20%
+over navy (Darko's request, Dec 2026); default is one photo with a navy gradient.
 The review must exist in data/airbnb-reviews.json.
 
 Background: the next living-room / bedroom photo that has not been used yet
@@ -84,14 +86,36 @@ def next_photo(log):
     return min(PHOTOS, key=lambda p: max(i for i, u in enumerate(used) if u == p))
 
 
+def collage(photos, opacity=0.20, gap=8):
+    """2x2 grid of photos, blended at `opacity` over navy."""
+    canvas = Image.new("RGB", (W, H), NAVY)
+    cw, ch = (W - gap) // 2, (H - gap) // 2
+    for i, ph in enumerate(photos[:4]):
+        im = Image.open(ROOT / "img" / ph).convert("RGB")
+        s = max(cw / im.width, ch / im.height)
+        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        x, y = (im.width - cw) // 2, (im.height - ch) // 2
+        canvas.paste(im.crop((x, y, x + cw, y + ch)), ((i % 2) * (cw + gap), (i // 2) * (ch + gap)))
+    return Image.blend(Image.new("RGB", (W, H), NAVY), canvas, opacity)
+
+
 def main():
-    name, rdate = sys.argv[1], sys.argv[2]
+    use_collage = "--collage" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--collage"]
+    name, rdate = args[0], args[1]
     data = json.loads((ROOT / "data" / "airbnb-reviews.json").read_text(encoding="utf-8"))
     review = next(r for r in data["reviews"] if r["name"] == name and r["date"] == rdate)
     log = json.loads(LOG.read_text(encoding="utf-8")) if LOG.exists() else {"posts": []}
     if any(p["name"] == name and p["date"] == rdate for p in log["posts"]):
         sys.exit("ERROR: this review already has an Instagram post")
     photo = next_photo(log)
+    photos = [photo]
+    if use_collage:
+        tmp = {"posts": log["posts"] + [{"photo": photo}]}
+        while len(photos) < 4:
+            nxt = next_photo(tmp)
+            photos.append(nxt)
+            tmp["posts"].append({"photo": nxt})
 
     img = cover(Image.open(ROOT / "img" / photo).convert("RGB"))
     # navy gradient from the middle down, for text contrast
@@ -104,6 +128,8 @@ def main():
     for y in range(220):
         top.putpixel((0, y), int(150 * (1 - y / 220)))
     img.paste(shade.crop((0, 0, W, 220)), (0, 0), top.resize((W, 220)))
+    if use_collage:
+        img = collage(photos)
     base = img
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -170,10 +196,13 @@ def main():
                "and the Piccadilly line direct to Heathrow. More at yourlondonstay.com (link in bio)."
                "\n\n#YourLondonStay #LondonStay #Hammersmith #WestLondon #LondonApartment "
                "#GuestReview #VisitLondon #LondonTravel #BaronsCourt #LondonHoliday")
-    log["posts"].append({"name": name, "date": rdate, "photo": photo, "file": fname, "status": "made"})
+    entry = {"name": name, "date": rdate, "photo": photo, "file": fname, "status": "made"}
+    if use_collage:
+        entry["photos"] = photos
+    log["posts"].append(entry)
     LOG.write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"file": f"social/{fname}", "url": f"{SITE}/social/{fname}",
-                      "photo": photo, "caption": caption}, ensure_ascii=False))
+                      "photo": photo, "photos": photos, "caption": caption}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

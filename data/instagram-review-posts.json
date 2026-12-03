@@ -13,6 +13,19 @@
       "photo": "bedroom.webp",
       "file": "review-2026-11-12-daniele.jpg",
       "status": "awaiting approval"
+    },
+    {
+      "name": "Verena",
+      "date": "2026-11-30",
+      "photo": "living-sofa.webp",
+      "file": "review-2026-11-30-verena.jpg",
+      "status": "made",
+      "photos": [
+        "living-sofa.webp",
+        "bedroom-detail.webp",
+        "living-wide.webp",
+        "bedroom-evening.webp"
+      ]
     }
   ]
 }

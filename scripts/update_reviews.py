@@ -56,8 +56,7 @@ def main():
     more = ""
     if count > visible:
         more = (f'\n    <p style="margin-top:20px"><button class="btn btn--ghost" type="button" id="rvMore" '
-                f'aria-controls="rvAirbnb" aria-expanded="false" '
-                f'onclick="var g=document.getElementById(\'rvAirbnb\');g.classList.remove(\'is-collapsed\');this.parentNode.remove();">'
+                f'aria-controls="rvAirbnb" aria-expanded="false">'  # click handled in js/handlers.js (CSP)
                 f'Show all {count} reviews</button></p>')
     block = (f'{START}\n    <div class="reviews is-collapsed" id="rvAirbnb">\n' + "\n".join(cards) +
              f'\n    </div>{more}\n    <p class="small muted" style="margin-top:20px">All {count} Airbnb reviews, newest first. '
@@ -78,7 +77,8 @@ def main():
     s = sub_once(r'(<div class="score"><b>)[\d.]+(</b>)', lambda m: m.group(1) + rating + m.group(2), s, "score")
     s = sub_once(r'\d+ verified Airbnb reviews, [A-Za-z]+ \d{4}',
                  f"{count} verified Airbnb reviews, {checked}", s, "score caption")
-    s = sub_once(r'</span> [\d.]+ · \d+ reviews</dd>', f"</span> {rating} · {count} reviews</dd>", s, "hero badge")
+    s = sub_once(r'(<span class="bk__rate">.*?</svg> )[\d.]+ · \d+(</span>)',
+                 lambda m: f"{m.group(1)}{rating} · {count}{m.group(2)}", s, "hero badge")
     s = sub_once(r'<b>[\d.]+ guest rating</b>\d+ verified stays',
                  f"<b>{rating} guest rating</b>{count} verified stays", s, "highlight")
     s = sub_once(r'Rated [\d.]+ by guests\.', f"Rated {rating} by guests.", s, "meta description")

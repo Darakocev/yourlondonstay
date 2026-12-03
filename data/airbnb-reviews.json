@@ -1,9 +1,9 @@
 {
   "_note": "Source of truth for the Airbnb reviews on the website. Edit here, then run: python3 scripts/update_reviews.py. Add EVERY new Airbnb review (good or bad) - UK DMCC Act / CMA208: no cherry-picking.",
   "listing_url": "https://www.airbnb.co.uk/rooms/1245107111113572905",
-  "checked": "2026-11-26",
+  "checked": "2026-12-03",
   "rating": "4.95",
-  "count": 19,
+  "count": 20,
   "categories": {
     "Cleanliness": "4.9",
     "Communication": "5.0",
@@ -14,6 +14,7 @@
   },
   "visible": 6,
   "reviews": [
+    {"name": "Verena", "date": "2026-11-30", "stars": 5, "translated": false, "text": "Great location for a weekend in London. Cosy and warm flat, easy to reach by bus and Underground. Tiny shower, but it does the job."},
     {"name": "Denizhan", "date": "2026-11-26", "stars": 5, "translated": true, "text": "Very good value for money, and everything matched the description. The building looks a bit old from outside, but it's different once you're inside. Enough room for 2 adults and a child; it might be a bit cramped for 3 adults."},
     {"name": "Natálie", "date": "2026-11-23", "stars": 5, "translated": true, "text": "Nice accommodation, clean, about a 10-minute walk from the metro. An entire unit with complete privacy; only the front door is shared."},
     {"name": "Daniele", "date": "2026-11-12", "stars": 4, "translated": true, "text": "A very good experience. Our flight was delayed and we arrived very late, but still checked in without any major issues. The apartment is very clean and has everything you need. The only negative, not related to the flat: we didn't feel very safe walking around the neighbourhood at night."},
