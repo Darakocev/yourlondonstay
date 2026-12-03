@@ -5,7 +5,9 @@ Self-hosted tour, no subscription. Viewer: Pannellum 2.5.6 (MIT licence, include
 ## Files
 - `index.html` – the tour
 - `lib/` – viewer (pannellum.js, pannellum.css)
-- `img/` – panoramas (`p-*.jpg`) and detail photos for the "+" buttons
+- `img/route/` – route + room panoramas (`hd/` = 6144 px for desktops), `img/route/ph/` – close-up photos (key box, entry panel, lifts)
+- `img/` – close-up photos of the rooms for the "+" buttons
+- Routes: `?route=hammersmith`, `?route=barons`, `?route=inside`
 
 ## Put it on the website
 1. Upload the whole `3d-tour` folder to the site, e.g. `https://yourlondonstay.com/3d-tour/`

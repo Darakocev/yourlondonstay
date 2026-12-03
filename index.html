@@ -676,12 +676,24 @@ body.gal-open{overflow:hidden}
 
 <section class="section" id="tour" style="background:var(--linen)">
   <div class="wrap">
-    <div class="head"><p class="eyebrow">3D tour</p><h2>Walk through the apartment</h2><p class="muted">Start at the front door and walk up to your private flat. Drag to look around, tap ➜ to walk, tap + for a closer look.</p></div>
-    <div class="tour-frame"><iframe src="/3d-tour/" title="360° tour of YourLondonStay" loading="lazy" allowfullscreen allow="fullscreen; gyroscope; accelerometer"></iframe></div>
-    <p class="small muted" style="margin-top:10px"><a href="/3d-tour/" target="_blank" rel="noopener">Open the tour full screen ↗</a></p>
+    <div class="head"><p class="eyebrow">3D tour</p><h2>Find your way &amp; walk through the flat</h2><p class="muted">Pick how you arrive. Each step shows where to go and what to look for next, all the way to the key box and your front door. Drag to look around, tap ➜ to walk, tap + for a closer look.</p></div>
+    <div class="tour-tabs" role="tablist" aria-label="Choose a tour">
+      <button role="tab" aria-selected="true" data-route="hammersmith"><b>Arriving from Hammersmith</b><span>On foot from Hammersmith station</span></button>
+      <button role="tab" aria-selected="false" data-route="barons"><b>Arriving from Barons Court</b><span>From Barons Court station or by taxi</span></button>
+      <button role="tab" aria-selected="false" data-route="inside"><b>Inside the flat</b><span>Hall, living room, kitchen, bedroom, bathroom</span></button>
+    </div>
+    <div class="tour-frame"><iframe id="tourFrame" src="/3d-tour/?route=hammersmith" title="360° arrival guide and tour of YourLondonStay" loading="lazy" allowfullscreen allow="fullscreen; gyroscope; accelerometer"></iframe></div>
+    <p class="small muted" style="margin-top:10px"><a id="tourFull" href="/3d-tour/?route=hammersmith" target="_blank" rel="noopener">Open this tour full screen ↗</a></p>
   </div>
 </section>
-<style>.tour-frame{border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08)}.tour-frame iframe{display:block;width:100%;height:min(80vh,780px);min-height:520px;border:0}</style>
+<style>.tour-frame{border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08)}.tour-frame iframe{display:block;width:100%;height:min(80vh,780px);min-height:520px;border:0}
+.tour-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.tour-tabs button{text-align:left;padding:14px 16px;border-radius:14px;border:2px solid transparent;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.tour-tabs button b{display:block;font-weight:600}.tour-tabs button span{display:block;font-size:.85rem;color:var(--muted);margin-top:2px}
+.tour-tabs button[aria-selected="true"]{border-color:var(--btn,#1f3a5f);background:#fff}
+@media(max-width:700px){.tour-tabs{grid-template-columns:1fr;gap:8px}.tour-tabs button{padding:10px 14px}}</style>
+<script>(function(){var t=document.querySelectorAll('.tour-tabs button'),f=document.getElementById('tourFrame'),l=document.getElementById('tourFull');
+t.forEach(function(b){b.addEventListener('click',function(){t.forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});var u='/3d-tour/?route='+b.dataset.route;f.src=u;l.href=u;});});})();</script>
 
 <section class="section" id="amenities" aria-labelledby="amenH">
   <div class="wrap">

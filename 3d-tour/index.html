@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D Tour – YourLondonStay</title>
+<title>360° Arrival Guide & Tour – YourLondonStay</title>
 <meta name="description" content="Look around YourLondonStay in Hammersmith in 360°: from the front door, up the stairs, into your private apartment.">
 <link rel="stylesheet" href="lib/pannellum.css">
 <style>
@@ -25,15 +25,23 @@
   .hs .l{background:rgba(0,0,0,.66);padding:4px 10px;border-radius:20px;font-size:13px;white-space:nowrap}
   .hs:hover .r{background:var(--accent);border-color:var(--accent)}
   @keyframes p{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 14px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
-  .cap{position:absolute;left:12px;bottom:12px;z-index:3;background:rgba(0,0,0,.62);color:#fff;padding:10px 14px;border-radius:10px;max-width:min(70%,480px);pointer-events:none}
-  .cap b{display:block;font-size:17px}.cap span{font-size:14px;opacity:.92}
-  .hint{position:absolute;top:12px;left:12px;z-index:3;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:5px 12px;border-radius:20px;transition:opacity 1s;pointer-events:none}
-  .map{position:absolute;top:12px;right:12px;z-index:3;width:178px;background:rgba(255,255,255,.94);border-radius:10px;padding:8px;font-size:11px}
-  .map b{display:flex;justify-content:space-between;margin-bottom:4px}
-  .map svg{width:100%;display:block}
-  .map rect{fill:#ece7df;stroke:#9a9182;stroke-width:1;cursor:pointer}
-  .map rect.on{fill:#f6d3c6;stroke:var(--accent)}.map rect.off{fill:#e2e2e2;cursor:default}
-  .map text{font-size:7px;fill:#555;pointer-events:none}.map circle{fill:var(--accent)}
+  .hint{position:absolute;bottom:12px;left:12px;z-index:3;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:5px 12px;border-radius:20px;transition:opacity 1s;pointer-events:none}
+  .card{position:absolute;top:12px;right:12px;z-index:3;width:min(340px,calc(100% - 24px));background:rgba(255,255,255,.95);color:var(--ink);
+    border-radius:12px;padding:12px 14px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .card .s{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600;padding-right:28px}
+  .card h2{font-size:18px;line-height:1.25;margin:3px 0 6px}
+  .card p{font-size:14px;line-height:1.45;color:#344054}
+  .card .nx{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fdf0ea;color:#7a3417;font-size:14px}
+  .card .nx b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+  .card .ctl{display:flex;gap:8px;margin-top:10px}
+  .card .ctl button{flex:1;min-height:40px;border:1px solid #d0d5dd;background:#fff;border-radius:8px;font:600 14px system-ui,sans-serif;color:var(--ink);cursor:pointer}
+  .card .ctl button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+  .card .ctl button:disabled{opacity:.4;cursor:default}
+  .card .x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:#f2f4f7;cursor:pointer;font-size:14px}
+  .card.min p,.card.min .nx,.card.min .ctl{display:none}.card.min h2{margin-bottom:0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs a{padding:10px 16px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:500;font-size:14px;border:2px solid transparent}
+  .tabs a.on{border-color:var(--accent);color:var(--accent)}
   .strip{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scroll-snap-type:x mandatory}
   .strip button{flex:0 0 auto;scroll-snap-align:start;border:2px solid transparent;border-radius:999px;background:var(--card);padding:10px 16px;font:500 14px system-ui,sans-serif;color:var(--ink);cursor:pointer;min-height:44px}
   .strip button.on{border-color:var(--accent);color:var(--accent)}
@@ -45,26 +53,31 @@
   .lb .c{color:#fff;margin-top:12px;text-align:center;max-width:680px}.lb .c b{display:block;font-size:18px}.lb .n{opacity:.7;font-size:13px}
   .lb button{position:absolute;border:0;background:rgba(255,255,255,.92);width:46px;height:46px;border-radius:50%;font-size:22px;cursor:pointer}
   .lb .x{top:16px;right:16px}.lb .pv{left:12px;top:50%}.lb .nx{right:12px;top:50%}
-  @media(max-width:600px){.stage{height:72vh}.map{width:120px}.hs .l{font-size:12px}.cap{max-width:calc(100% - 24px)}}
+  @media(max-width:600px){.stage{height:72vh}.hs .l{font-size:12px}.card{padding:10px 12px}.card h2{font-size:16px}.card p,.card .nx{font-size:13px}}
   @media(prefers-reduced-motion:reduce){.hs .r{animation:none}}
 </style>
 <style>
   html.embed body{background:transparent}
   html.embed .wrap{padding:0;max-width:none}
-  html.embed h1,html.embed .sub,html.embed .cta{display:none}
+  html.embed h1,html.embed .sub,html.embed .cta,html.embed .tabs{display:none}
   html.embed .stage{height:min(72vh,680px)}
 </style>
 <script src="tour-1.js"></script>
 </head>
 <body>
 <main class="wrap">
-  <h1>Take a 360° tour</h1>
-  <p class="sub">Start at the front door and walk up to your private apartment. Drag to look around, tap ➜ to walk, tap + for a closer look.</p>
+  <h1>How to find us – 360° walk-through</h1>
+  <p class="sub">Choose your way in. Drag to look around, tap ➜ to walk, tap + for a closer look, or use Next.</p>
+  <nav class="tabs" id="tabs" aria-label="Routes"></nav>
   <div class="stage">
     <div id="pano"></div>
     <div class="hint" id="hint">Drag to look around · ➜ walk · + photos</div>
-    <div class="map" aria-hidden="true"><b><span id="fl"></span><span id="st"></span></b><svg id="plan" viewBox="0 0 160 110"></svg></div>
-    <div class="cap" aria-live="polite"><b id="ct"></b><span id="cd"></span></div>
+    <aside class="card" id="card" aria-live="polite">
+      <button class="x" id="cx" aria-label="Show or hide directions">▾</button>
+      <div class="s" id="cs"></div><h2 id="ct"></h2><p id="cd"></p>
+      <div class="nx"><b>Next</b><span id="cn"></span></div>
+      <div class="ctl"><button id="prev">‹ Back</button><button id="next" class="go">Next ›</button></div>
+    </aside>
   </div>
   <nav class="strip" id="strip" aria-label="Rooms"></nav>
   <div class="cta"><div><b>Like what you see?</b> Book direct for the best price.</div><a href="/#book" target="_top">Check availability</a></div>
