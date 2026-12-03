@@ -692,8 +692,7 @@ body.gal-open{overflow:hidden}
 .tour-tabs button b{display:block;font-weight:600}.tour-tabs button span{display:block;font-size:.85rem;color:var(--muted);margin-top:2px}
 .tour-tabs button[aria-selected="true"]{border-color:var(--btn,#1f3a5f);background:#fff}
 @media(max-width:700px){.tour-tabs{grid-template-columns:1fr;gap:8px}.tour-tabs button{padding:10px 14px}}</style>
-<script>(function(){var t=document.querySelectorAll('.tour-tabs button'),f=document.getElementById('tourFrame'),l=document.getElementById('tourFull');
-t.forEach(function(b){b.addEventListener('click',function(){t.forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});var u='/3d-tour/?route='+b.dataset.route;f.src=u;l.href=u;});});})();</script>
+<script src="js/tour-tabs.js" defer></script>
 
 <section class="section" id="amenities" aria-labelledby="amenH">
   <div class="wrap">
