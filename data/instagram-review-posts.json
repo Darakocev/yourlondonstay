@@ -19,13 +19,15 @@
       "date": "2026-11-30",
       "photo": "living-sofa.webp",
       "file": "review-2026-11-30-verena.jpg",
-      "status": "made",
+      "status": "scheduled",
       "photos": [
         "living-sofa.webp",
         "bedroom-detail.webp",
         "living-wide.webp",
         "bedroom-evening.webp"
-      ]
+      ],
+      "scheduled_id": 57303,
+      "publish_at": "2026-12-04T11:00 Europe/London"
     }
   ]
 }
