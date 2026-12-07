@@ -3,7 +3,7 @@ import { getStore } from "@netlify/blobs";
 // Shared price rules for card (checkout.mjs) and crypto (crypto.mjs) bookings.
 // Keep these numbers in sync with CFG in index.html.
 export const CFG = {
-  blocked: [["2026-11-20","2026-12-01"],["2026-12-02","2026-12-08"],["2026-12-09","2026-12-18"],["2026-12-22","2027-11-23"]],
+  blocked: [["2026-11-20","2026-12-01"],["2026-12-02","2026-12-18"],["2026-12-22","2027-11-23"]],
   lastDate: "2027-11-22",
   weekday: 125, weekend: 152, weekendNights: [5, 6],
   guestExtra: { 3: 38, 4: 53 },

@@ -2,7 +2,7 @@
   /* ===== Settings (edit here) ===== */
   var CFG={
     updated:"2026-11-22",
-    blocked:[["2026-11-20","2026-12-01"],["2026-12-02","2026-12-08"],["2026-12-09","2026-12-18"],["2026-12-22","2027-11-23"]], // unavailable nights [first night, end exclusive]
+    blocked:[["2026-11-20","2026-12-01"],["2026-12-02","2026-12-18"],["2026-12-22","2027-11-23"]], // unavailable nights [first night, end exclusive]
     lastDate:"2027-11-22",
     weekday:125, weekend:152, weekendNights:[5,6],      // Fri & Sat nights
     guestExtra:{3:38,4:53},                             // added per night for the 3rd and 4th guest
