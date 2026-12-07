@@ -1,7 +1,7 @@
 {
   "_note": "Source of truth for the Airbnb reviews on the website. Edit here, then run: python3 scripts/update_reviews.py. Add EVERY new Airbnb review (good or bad) - UK DMCC Act / CMA208: no cherry-picking.",
   "listing_url": "https://www.airbnb.co.uk/rooms/1245107111113572905",
-  "checked": "2026-12-03",
+  "checked": "2026-12-07",
   "rating": "4.95",
   "count": 20,
   "categories": {
@@ -10,7 +10,7 @@
     "Value": "4.9",
     "Accuracy": "4.8",
     "Check-in": "4.8",
-    "Location": "4.5"
+    "Location": "4.6"
   },
   "visible": 6,
   "reviews": [
