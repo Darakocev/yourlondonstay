@@ -26,9 +26,18 @@
     e.preventDefault();var err=document.getElementById("rvErr");err.hidden=true;
     if(!f.checkValidity()||!document.getElementById("rvOk").checked){err.textContent="Please fill in every field, choose a rating, write at least a couple of sentences and tick the box.";err.hidden=false;return;}
     var btn=document.getElementById("rvSend"),st=document.getElementById("rvStatus");btn.disabled=true;btn.textContent="Sending…";
-    fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(f)).toString()})
+    /* 1) /api/reviews keeps the review for moderation in /admin (Reviews); 2) the Netlify form emails the owner.
+       If the API is not available, the Netlify form alone is used, as before. */
+    var fd=new FormData(f),payload={name:fd.get("name"),stay_month:fd.get("stay_month"),booking_ref:fd.get("booking_ref"),email:fd.get("email"),rating:fd.get("rating"),review:fd.get("review"),hp:fd.get("bot-field"),consent:document.getElementById("rvOk").checked===true};
+    var netlify=function(){return fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(fd).toString()});};
+    fetch("/api/reviews",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)})
+    .then(function(r){
+      if(r.ok){netlify().catch(function(){});return r;}
+      if(r.status===400||r.status===429)return r.json().then(function(j){var x=new Error(j&&j.error||"");x.user=true;throw x;});
+      return netlify();
+    })
     .then(function(r){if(!r.ok)throw 0;st.innerHTML="";var d=el("div","status status--ok","Thank you! We'll check your review against our bookings and publish it within 3 working days.");st.appendChild(d);f.reset();})
-    .catch(function(){st.innerHTML="";st.appendChild(el("div","status status--warn","Sorry, we couldn't send your review just now. Please try again in a moment, or email it to 4yourlondonstay@gmail.com."));})
+    .catch(function(x){st.innerHTML="";st.appendChild(el("div","status status--warn",x&&x.user&&x.message?x.message:"Sorry, we couldn't send your review just now. Please try again in a moment, or email it to 4yourlondonstay@gmail.com."));})
     .then(function(){btn.disabled=false;btn.textContent="Send my review";});
   });
 })();

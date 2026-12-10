@@ -49,6 +49,7 @@ export default async (req) => {
     amount_paid: `£${((s.amount_total || 0) / 100).toFixed(2)}`,
     full_price: m.full_price ? `£${m.full_price}` : "",
     discount_code: m.promo || "",
+    terms_version: m.terms_version || "",
     payment_status: s.payment_status === "paid" ? "paid" : "card held - capture in Stripe to charge",
     guest_name: c.name || "",
     guest_email: c.email || "",
@@ -78,8 +79,10 @@ export default async (req) => {
     `Nights: ${rec.nights}\nGuests: ${rec.guests}\nAmount held on your card: ${rec.amount_paid}\n\n` +
     `What happens next: your card has been authorised (held), not charged. We check your dates and confirm by email or WhatsApp, usually within the hour. ` +
     `The payment is only taken once we confirm. If we cannot confirm your dates, the hold is released and you are not charged.\n\n` +
-    `Cancellation: full refund if you cancel at least 45 days before check-in; no refund for later cancellations.\n\n` +
-    `Questions? Reply to this email, or WhatsApp +44 7848 108122.\n\nDarko\nYour London Stay · yourlondonstay.com`;
+    `Cancellation: full refund if you cancel at least 45 days before check-in. After that the booking is non-refundable, but we refund any nights we manage to re-book. The 14-day cooling-off period does not apply to accommodation booked for specific dates.\n\n` +
+    `Your booking is subject to our Booking Terms and House Rules (https://yourlondonstay.com/terms/), Cancellation & Refund Policy (https://yourlondonstay.com/cancellation-policy/) and Privacy Notice (https://yourlondonstay.com/privacy/).\n\n` +
+    `Questions? Reply to this email, or WhatsApp +44 7848 108122.\n\nDarko\nYour London Stay · yourlondonstay.com\n` +
+    `Your London Stay is a trading name of Darko Kotsev, a sole trader, Lampeter Square, London W6 8PS, United Kingdom.`;
   const notify = {
     to: process.env.BOOKING_EMAIL || "4yourlondonstay@gmail.com",
     data: {

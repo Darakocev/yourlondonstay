@@ -24,6 +24,10 @@ const Demo = (() => {
   const visitors = geo.map(([country, city], i) => { const last = Date.now() - (i < 3 ? i * 70e3 : i * 3 * 3600e3);
     const events = steps.slice(0, 3 + i % 4).map((label, k, a) => ({ t: new Date(last - (a.length - k) * 60e3).toISOString(), label }));
     return { sid: 'demo' + i, country, city, device: i % 3 ? 'desktop' : 'mobile', source: ['google', 'instagram', 'direct', 'airbnb'][i % 4], first: events[0].t, last: new Date(last).toISOString(), events: events.length, current: events[events.length - 1].label, _ev: events }; });
+  const reviews = [
+    { id: 'r/1796900000000-a1b2c3d4', status: 'pending', name: 'Hannah', stay: iso(-10).slice(0, 7), ref: 'YLS-481035', email: 'hannah.weber@example.com', rating: 4, text: 'Lovely, quiet flat with everything we needed. The shower is small, but the bed was very comfortable.', at: new Date(Date.now() - 864e5).toISOString() },
+    { id: 'r/1796800000000-e5f6a7b8', status: 'approved', name: 'Luca', stay: iso(-40).slice(0, 7), ref: 'YLS-481007', email: 'luca.bianchi@example.com', rating: 5, text: 'Great host and a spotless apartment. Easy self check-in after a late flight.', reply: 'Thank you, Luca!', at: new Date(Date.now() - 30 * 864e5).toISOString() },
+  ];
   return { async handle(path, opt) {
     await new Promise(r => setTimeout(r, 100)); const m = opt.method || 'GET';
     if (path === '/login') { if (opt.body.username === 'Admin' && opt.body.password === 'demo') return { token: 'demo', user: 'Admin' }; throw new Error('Preview mode: use Admin / demo'); }
@@ -35,7 +39,10 @@ const Demo = (() => {
     if (path === '/live') return { live: visitors.filter(v => Date.now() - Date.parse(v.last) < 5 * 60e3), recent: visitors, today: 37, week: 214,
       countries: [['United Kingdom', 14], ['United States', 6], ['Germany', 4], ['North Macedonia', 3]], sources: [['google', 12], ['instagram', 9], ['direct', 7], ['airbnb', 3]],
       reminders: [{ code: 'STAY5-9F2E1A', email: 'olivia@example.com', created_at: new Date(Date.now() - 2 * 3600e3).toISOString(), expires_at: new Date(Date.now() + 22 * 3600e3).toISOString(), used_at: null }] };
-    if (path.startsWith('/visitor')) { const v = visitors.find(x => x.sid === path.split('=')[1]); return { visitor: v, lead: v.sid === 'demo4' ? { email: 'ana@example.com', reminder: 'scheduled 3 days after visit' } : null, events: v._ev }; }
+    if (path.startsWith('/visitor')) { const v = visitors.find(x => x.sid === path.split('=')[1]); return { visitor: v, lead: null, events: v._ev }; }
+    if (path === '/reviews' && m === 'GET') return reviews;
+    if (path === '/reviews') { const r = reviews.find(x => x.id === opt.body.id); Object.assign(r, opt.body); return r; }
+    if (path.startsWith('/reviews?id=')) { const id = decodeURIComponent(path.split('=')[1]); reviews.splice(reviews.findIndex(x => x.id === id), 1); return { ok: true }; }
     return {};
   } };
 })();
@@ -70,13 +77,14 @@ function route() {
   clearInterval(timer);
   const v = (location.hash || '#dashboard').slice(1);
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.v === v));
-  ({ dashboard: Dashboard, bookings: Bookings, prices: Prices, analytics: Analytics }[v] || Dashboard)().catch(e => { view.innerHTML = `<div class="card">${esc(e.message)}</div>`; });
+  ({ dashboard: Dashboard, bookings: Bookings, prices: Prices, analytics: Analytics, reviews: Reviews }[v] || Dashboard)().catch(e => { view.innerHTML = `<div class="card">${esc(e.message)}</div>`; });
 }
 
 // ================= Dashboard =================
 async function Dashboard() {
   view.innerHTML = '<div class="sub">Loading…</div>';
-  const [bk, an] = await Promise.all([api('/bookings'), api('/live')]);
+  const [bk, an, rv] = await Promise.all([api('/bookings'), api('/live'), api('/reviews').catch(() => [])]);
+  const pendingReviews = (rv || []).filter(r => r.status === 'pending').length;
   const today = todayISO(), m = today.slice(0, 7);
   const active = bk.filter(b => b.status !== 'cancelled');
   const upcoming = active.filter(b => b.check_in >= today).sort((a, b) => a.check_in.localeCompare(b.check_in));
@@ -94,7 +102,7 @@ async function Dashboard() {
     <div class="card"><h3>Upcoming arrivals</h3><div class="tbl"><table><tr><th>Guest</th><th>Check-in</th><th>Nights</th><th>Paid</th><th>Status</th></tr>
       ${upcoming.slice(0, 6).map(b => `<tr><td>${esc(b.guest_name)}</td><td>${fmtD(b.check_in)}</td><td>${nightsOf(b)}</td><td>${esc(b.amount_paid)}</td><td><span class="pill ${esc(b.status)}">${esc(b.status)}</span></td></tr>`).join('') || '<tr><td colspan=5 class=sub>No upcoming bookings</td></tr>'}
     </table></div></div>
-    <div class="card"><h3>To do</h3>${todo.slice(0, 6).map(b => `<div class="row"><span>${esc(b.guest_name)}</span><span class="chip">${!b.confirmation_sent ? 'Send confirmation' : 'Special request'}</span></div>`).join('') || '<p class=sub>All done ✓</p>'}
+    <div class="card"><h3>To do</h3>${pendingReviews ? `<div class="row"><span>${pendingReviews} guest review${pendingReviews > 1 ? 's' : ''} waiting</span><a class="chip" href="#reviews">Check &amp; publish</a></div>` : ''}${todo.slice(0, 6).map(b => `<div class="row"><span>${esc(b.guest_name)}</span><span class="chip">${!b.confirmation_sent ? 'Send confirmation' : 'Special request'}</span></div>`).join('') || (pendingReviews ? '' : '<p class=sub>All done ✓</p>')}
       <p><a href="#bookings">Open Bookings →</a></p></div>
   </div>`;
 }
@@ -198,6 +206,39 @@ async function Prices() {
   draw();
 }
 
+// ================= Reviews =================
+async function Reviews() {
+  const list = await api('/reviews');
+  const stars = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+  const pill = st => st === 'approved' ? 'confirmed' : st === 'rejected' ? 'cancelled' : 'pending';
+  const card = r => `<div class="card" style="margin-top:12px">
+    <div class="row"><span><b>${esc(r.name)}</b> · stayed ${esc(r.stay)} · <span aria-label="${Number(r.rating)} out of 5">${stars(Number(r.rating) || 0)}</span></span><span class="pill ${pill(r.status)}">${esc(r.status)}</span></div>
+    <p style="white-space:pre-wrap;margin:10px 0">${esc(r.text)}</p>
+    <p class="sub">Booking ref <b>${esc(r.ref)}</b> · ${esc(r.email)} (never published) · sent ${fmtT(r.at)}</p>
+    <label class="sub" for="rp-${esc(r.id)}">Public reply from Darko (optional)</label>
+    <textarea id="rp-${esc(r.id)}" data-reply="${esc(r.id)}" rows="2" style="width:100%;margin-top:4px">${esc(r.reply || '')}</textarea>
+    <div class="filters" style="margin-top:8px">
+      ${r.status !== 'approved' ? `<button class="btn sm" data-act="approved" data-id="${esc(r.id)}">Approve &amp; publish</button>` : ''}
+      ${r.status !== 'rejected' ? `<button class="btn ghost sm" data-act="rejected" data-id="${esc(r.id)}">${r.status === 'approved' ? 'Unpublish' : 'Reject'}</button>` : ''}
+      <button class="btn ghost sm" data-act="save" data-id="${esc(r.id)}">Save reply</button>
+      <button class="btn ghost sm" data-act="delete" data-id="${esc(r.id)}">Delete</button>
+    </div></div>`;
+  view.innerHTML = `<div class="top"><div><h1>Reviews</h1><div class="sub">Reviews sent from the website. Check the booking reference against your bookings (or Airbnb), then publish.</div></div></div>
+    <div class="card"><p class="info"><b>UK law (DMCC Act 2024):</b> publish every genuine review, positive or negative. Reject only reviews that are fake, abusive or discriminatory, contain personal data or are not about a stay. Never pay or give discounts for reviews, and never edit a guest's words. Guests can ask you to remove their review at any time (Delete).</p></div>
+    ${list.map(card).join('') || '<div class="card" style="margin-top:12px"><p class="sub">No reviews yet.</p></div>'}`;
+  view.querySelectorAll('button[data-act]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.id, act = b.dataset.act;
+    try {
+      if (act === 'delete') { if (!confirm('Delete this review permanently?')) return; await api('/reviews?id=' + encodeURIComponent(id), { method: 'DELETE' }); }
+      else {
+        const reply = view.querySelector(`textarea[data-reply="${CSS.escape(id)}"]`).value;
+        await api('/reviews', { method: 'PATCH', body: act === 'save' ? { id, reply } : { id, status: act, reply } });
+      }
+      toast(act === 'approved' ? 'Published on the website' : act === 'delete' ? 'Deleted' : 'Saved'); await Reviews();
+    } catch (e) { toast(e.message); }
+  });
+}
+
 // ================= Analytics =================
 async function Analytics() {
   const bars = list => { const mx = Math.max(1, ...list.map(x => x[1])); return list.map(([k, n]) => `<div class="row"><span>${esc(k)}</span><b>${n}</b></div><div class="bar"><b style="width:${n / mx * 100}%"></b></div>`).join('') || '<p class=sub>No data yet</p>'; };
@@ -225,10 +266,11 @@ async function Analytics() {
   await load(); timer = setInterval(() => { if (!$('#drawer').classList.contains('open') && location.hash === '#analytics') load().catch(() => {}); }, 15000);
 }
 async function openVisitor(sid) {
-  const { visitor: v, lead, events } = await api('/visitor?sid=' + encodeURIComponent(sid));
+  const { visitor: v, events } = await api('/visitor?sid=' + encodeURIComponent(sid));
   $('#drawer').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2>Visitor journey</h2><button class="btn ghost sm" id="cx">Close</button></div>
     <p class="sub">${esc(v.city || '—')}, ${esc(v.country || 'Unknown')} · ${esc(v.device || '')} · ${v.first ? 'arrived ' + fmtT(v.first) : ''}</p>
-    <p><b>Came from:</b> ${esc(v.source || 'direct')}<br><b>Email:</b> ${lead ? esc(lead.email) : 'not provided'}<br><b>5% reminder:</b> ${lead ? esc(lead.reminder) : 'not possible (no email / consent)'}</p>
+    <p><b>Came from:</b> ${esc(v.source || 'direct')}</p>
+    <p class="sub">Statistics are never linked to names, emails or bookings (Privacy Notice), and visitors who turn statistics off are not counted.</p>
     <h3 style="margin:18px 0 12px">What they opened and did (${events.length})</h3>
     <div class="tl">${events.map(e => `<div><b>${esc(e.label)}</b><br><small>${fmtT(e.t)}</small></div>`).join('') || '<p class=sub>No events</p>'}</div>`;
   $('#drawer').classList.add('open'); $('#shade').classList.remove('hidden');

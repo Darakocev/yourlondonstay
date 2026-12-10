@@ -1,9 +1,11 @@
-/* Visitor analytics: no cookies, nothing stored on your device. Sends anonymous page events to our own server. */
+/* Visitor statistics: no cookies, nothing stored on your device. Sends page events to our own server, only for statistics.
+   Runs under the PECR statistics exemption; stops as soon as the visitor objects (js/consent.js: Privacy settings, "Reject all" or GPC). */
 (function(){
+  function allowed(){try{return !window.ylsConsent||window.ylsConsent.stats();}catch(e){return false;}}
   var sid=window.ylsSid=Math.random().toString(36).slice(2,12),q=[],t0=Date.now(),hid=0,hidAt=0,maxS=0,sent={};
-  function flush(beacon){while(q.length){var b=JSON.stringify(q.splice(0,20));try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon("/api/t",new Blob([b],{type:"text/plain"}));}else{fetch("/api/t",{method:"POST",body:b,keepalive:true,headers:{"content-type":"text/plain"}});}}catch(e){}}}
+  function flush(beacon){if(!allowed()){q.length=0;return;}while(q.length){var b=JSON.stringify(q.splice(0,20));try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon("/api/t",new Blob([b],{type:"text/plain"}));}else{fetch("/api/t",{method:"POST",body:b,keepalive:true,headers:{"content-type":"text/plain"}});}}catch(e){}}}
   var tm=null;
-  window.ylsT=function(e,d,once){if(once){var k=e+JSON.stringify(d||{});if(sent[k])return;sent[k]=1;}q.push({e:e,sid:sid,d:d||{}});clearTimeout(tm);tm=setTimeout(flush,1500);if(q.length>=10)flush();};
+  window.ylsT=function(e,d,once){if(!allowed())return;if(once){var k=e+JSON.stringify(d||{});if(sent[k])return;sent[k]=1;}q.push({e:e,sid:sid,d:d||{}});clearTimeout(tm);tm=setTimeout(flush,1500);if(q.length>=10)flush();};
   var u=new URLSearchParams(location.search),ref=document.referrer,rh="";try{rh=ref?new URL(ref).hostname.replace(/^www\./,""):"";}catch(e){}
   if(rh===location.hostname.replace(/^www\./,""))rh="";
   var ua=navigator.userAgent,src=(u.get("utm_source")||"").toLowerCase();

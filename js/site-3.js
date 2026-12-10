@@ -167,7 +167,7 @@
       if(bad){$("fIn").setAttribute("aria-invalid","true");$("fOut").setAttribute("aria-invalid","true");err.textContent=bad;err.hidden=false;return;}
       $("fIn").setAttribute("aria-invalid","false");$("fOut").setAttribute("aria-invalid","false");
     }
-    if(!$("fOk").checked){err.textContent="Please tick the box so we can reply to you.";err.hidden=false;return;}
+    if(!$("fOk").checked){err.textContent="Please tick the box to confirm you have read the Privacy Notice.";err.hidden=false;$("fOk").focus();return;}
     if($("fHp").value)return;
     var data={name:$("fName").value.trim(),email:$("fEmail").value.trim(),phone:$("fPhone").value.trim(),check_in:$("fIn").value,check_out:$("fOut").value,guests:$("fGuests").value,message:$("fMsg").value.trim(),_subject:"Website enquiry: "+$("fName").value.trim()+($("fIn").value?" ("+$("fIn").value+" to "+$("fOut").value+")":""),_template:"table",_captcha:"false",_replyto:$("fEmail").value.trim()};
     var btn=$("fSend"),st=$("fStatus");btn.disabled=true;btn.textContent="Sending…";st.innerHTML="";
@@ -175,7 +175,7 @@
     var timer=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"));},12000);});
     Promise.race([fetch(CFG.formEndpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(Object.assign({"form-name":"contact"},data)).toString()}),timer])
     .then(function(r){if(!r.ok)throw new Error("http "+r.status);})
-    .then(function(){if(window.ylsT)ylsT("form_ok",{dates:data.check_in?1:0});if($("fOffer").checked)fetch("/api/lead",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:data.email,name:data.name,sid:window.ylsSid||"",consent:true})}).catch(function(){});var d=document.createElement("div");d.className="status status--ok";d.textContent="Thank you, "+data.name.split(" ")[0]+". Your message is on its way to Darko, who usually replies within the hour.";st.appendChild(d);f.reset();})
+    .then(function(){if(window.ylsT)ylsT("form_ok",{dates:data.check_in?1:0});if($("fOffer").checked)fetch("/api/lead",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:data.email,name:data.name,consent:true})}).catch(function(){});var d=document.createElement("div");d.className="status status--ok";d.textContent="Thank you, "+data.name.split(" ")[0]+". Your message is on its way to Darko, who usually replies within the hour.";st.appendChild(d);f.reset();})
     .catch(function(){
       if(window.ylsT)ylsT("form_err",{msg:"contact form failed"});
       var d=document.createElement("div");d.className="status status--warn";

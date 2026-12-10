@@ -1,12 +1,17 @@
 {const pay=document.getElementById("qPay"),msg=document.getElementById("qPayMsg"),pBox=document.getElementById("qPromoBox"),pIn=document.getElementById("qPromo"),pBtn=document.getElementById("qPromoBtn"),pMsg=document.getElementById("qPromoMsg");
 function say(t,bad){msg.hidden=false;msg.textContent=t;msg.classList.toggle("pay__msg--err",!!bad);}
+/* Booking Terms must be accepted before paying (Consumer Contracts Regulations 2013 / Consumer Rights Act 2015). Keep TERMS in sync with the version date on /terms/. */
+const TERMS="2026-12-10",tBox=document.getElementById("qTermsBox"),tChk=document.getElementById("qTerms");
+function showTerms(){if(tBox)tBox.hidden=false;}
+function termsOk(){if(!tChk||tChk.checked)return true;say("Please tick the box to accept the Booking Terms and the Cancellation Policy.",true);tChk.focus();return false;}
+if(tChk)tChk.addEventListener("change",function(){if(tChk.checked&&!msg.hidden&&msg.classList.contains("pay__msg--err"))msg.hidden=true;});
 function psay(t,cls){pMsg.hidden=!t;pMsg.textContent=t||"";pMsg.className="promo__msg"+(cls?" promo__msg--"+cls:"");}
 const sp=new URLSearchParams(location.search),q=sp.get("booking"),sid=sp.get("session");
 const tcode=null;try{sessionStorage.removeItem("ylsTestPay");}catch(e){}
 let stripeOn=false;
 function rerender(){const g=document.getElementById("qGuests");if(g)g.dispatchEvent(new Event("change"));}
 fetch("/api/checkout"+(tcode?"?testpay="+encodeURIComponent(tcode):""),{cache:"no-store"}).then(function(r){return r.json();}).then(function(c){
-  if(!c||!c.enabled)return;stripeOn=true;window.ylsPayOn=true;pay.hidden=false;pBox.hidden=false;
+  if(!c||!c.enabled)return;stripeOn=true;window.ylsPayOn=true;pay.hidden=false;pBox.hidden=false;showTerms();
   if(sp.get("promo")){pIn.value=sp.get("promo");applyPromo();}
   const L=window.ylsQuote&&window.ylsQuote();pay.disabled=!L;
   document.getElementById("qDirect").hidden=true;
@@ -39,9 +44,9 @@ if(q==="success"){
   if(window.ylsT)ylsT("booked",{});
   if(sid)fetch("/api/booking?session_id="+encodeURIComponent(sid),{cache:"no-store"}).then(function(r){return r.json();}).then(function(b){
     if(!b||!b.ok)return;paint(b);
-    if(b.notify&&b.notify.to){let sent=false;try{sent=localStorage.getItem("ylsMail_"+sid)==="1";}catch(e){}
+    if(b.notify&&b.notify.to){let sent=false;try{sent=sessionStorage.getItem("ylsMail_"+sid)==="1";}catch(e){}
       if(!sent)fetch("https://formsubmit.co/ajax/"+encodeURIComponent(b.notify.to),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(b.notify.data)})
-        .then(function(r){if(r.ok){try{localStorage.setItem("ylsMail_"+sid,"1");}catch(e){}}}).catch(function(){});}
+        .then(function(r){if(r.ok){try{sessionStorage.setItem("ylsMail_"+sid,"1");}catch(e){}}}).catch(function(){});}
   }).catch(function(){});
 }
 if(q==="cancelled"){say("Payment was cancelled. Your card has not been charged.",true);if(window.ylsT)ylsT("pay_cancel",{});
@@ -52,14 +57,14 @@ async function goStripe(btn){
   if(!L)return;
   if(window.ylsT)ylsT("pay_click",{in:kd(L.cin),n:L.n,tot:L.tot});
   btn.disabled=true;const lbl=btn.textContent;btn.textContent="Opening secure payment…";
-  try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({checkIn:kd(L.cin),checkOut:kd(L.cout),guests:L.g,promo:window.ylsPromoInfo?window.ylsPromoInfo.code:undefined,testCode:tcode||undefined})});
+  try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({checkIn:kd(L.cin),checkOut:kd(L.cout),guests:L.g,promo:window.ylsPromoInfo?window.ylsPromoInfo.code:undefined,testCode:tcode||undefined,terms:TERMS})});
     const d=await r.json();if(r.ok&&d.url){if(window.ylsT)ylsT("pay_redirect",{tot:L.tot});setTimeout(function(){location.href=d.url;},150);return;}const em=d.error||"Something went wrong. Please message us.";if(window.ylsT)ylsT("pay_err",{msg:em,st:r.status});closeCx();say(em,true);}
   catch(e){if(window.ylsT)ylsT("pay_err",{msg:"connection"});closeCx();say("Connection problem. Please try again or message us.",true);}
   btn.disabled=false;btn.textContent=lbl;}
 /* Crypto payment (10% off): QR + address, guest uploads a screenshot of the transaction. Settings live in Netlify env (see netlify/functions/crypto.mjs). */
 const cx=document.getElementById("cx"),cxE=function(i){return document.getElementById(i);};let cxCfg=null,cxLast=null,cxQ=null;
 fetch("/api/crypto",{cache:"no-store"}).then(function(r){return r.json();}).then(function(c){
-  if(!c||!c.enabled)return;cxCfg=c;pay.hidden=false;pBox.hidden=false;
+  if(!c||!c.enabled)return;cxCfg=c;pay.hidden=false;pBox.hidden=false;showTerms();
   const L=window.ylsQuote&&window.ylsQuote();pay.disabled=!L;window.ylsPayOn=true;
   document.getElementById("qDirect").hidden=true;
 }).catch(function(){});
@@ -97,7 +102,7 @@ cxE("cxForm").addEventListener("submit",async function(e){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()))return cxErr("Please enter a valid email address.");
   const file=cxE("cxFile").files[0];if(!file)return cxErr("Please attach a screenshot of your transaction.");
   const btn=cxE("cxSend");btn.disabled=true;btn.textContent="Sending…";
-  try{const fd=new FormData(f);fd.set("screenshot",await shrink(file));fd.set("checkIn",kd(L.cin));fd.set("checkOut",kd(L.cout));fd.set("guests",String(L.g));if(window.ylsPromoInfo)fd.set("promo",window.ylsPromoInfo.code);
+  try{const fd=new FormData(f);fd.set("screenshot",await shrink(file));fd.set("checkIn",kd(L.cin));fd.set("checkOut",kd(L.cout));fd.set("guests",String(L.g));fd.set("terms",TERMS);if(window.ylsPromoInfo)fd.set("promo",window.ylsPromoInfo.code);
     if(fd.get("screenshot").size>5e6){cxErr("The screenshot is too large. Please use a smaller image (under 5 MB).");throw 0;}
     const r=await fetch("/api/crypto",{method:"POST",body:fd});const d=await r.json();
     if(!r.ok||!d.ok){cxErr(d.error||"Something went wrong. Please try again or message us.");throw 0;}
@@ -111,4 +116,4 @@ cxE("cxForm").addEventListener("submit",async function(e){
     st.appendChild(box);cxE("cxCard").hidden=true;return;
   }catch(x){if(x!==0){if(window.ylsT)ylsT("cx_err",{});cxErr("Connection problem. Please try again or message us.");}}
   btn.disabled=false;btn.textContent="Confirm my payment";});
-pay.addEventListener("click",function(){if(cxCfg)openCx();else goStripe(pay);});}
+pay.addEventListener("click",function(){if(!termsOk())return;if(msg.classList.contains("pay__msg--err"))msg.hidden=true;if(cxCfg)openCx();else goStripe(pay);});}

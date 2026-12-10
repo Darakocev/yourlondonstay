@@ -1,4 +1,4 @@
-// Admin API for yourlondonstay.com/admin — Bookings, Prices, Analytics.
+// Admin API for yourlondonstay.com/admin — Bookings, Prices, Analytics, Reviews.
 // Every route except /login needs "Authorization: Bearer <token>" from /login.
 import { getStore } from "@netlify/blobs";
 import { ADMIN_USER, checkPassword, issueToken, verify, rateLimited } from "../lib/admin-auth.mjs";
@@ -98,10 +98,37 @@ const routes = {
     if (!sid) return json({ error: "sid" }, 400);
     const keys = (await eventKeys(3, Date.now() - 3 * DAY)).filter((p) => p.sid === sid).slice(-300);
     const events = await fetchEvents(keys);
-    const leads = getStore("leads"), ptr = await leads.get(`sid/${sid}`, { type: "json" }).catch(() => null);
-    const lead = ptr && (await leads.get(ptr.key, { type: "json" }).catch(() => null));
-    return json({ visitor: visitorsFrom(events)[0] || { sid }, lead: lead ? { email: lead.email, reminder: lead.reminder_code ? `sent ${lead.reminder_at}` : lead.consent ? "scheduled 3 days after visit" : "no marketing consent" } : null,
+    // Statistics are never linked to enquiries, emails or bookings (Privacy Notice; PECR statistics exemption).
+    return json({ visitor: visitorsFrom(events)[0] || { sid }, lead: null,
       events: events.map((e) => ({ t: e.t, e: e.e, label: label(e) })) });
+  },
+
+  // Guest reviews from the website form (netlify/functions/reviews.mjs). Approve only reviews you can match to a stay.
+  "GET /reviews": async () => {
+    const s = getStore("reviews"), { blobs } = await s.list({ prefix: "r/" });
+    const list = await Promise.all(blobs.map((b) => s.get(b.key, { type: "json" }).then((r) => r && { id: b.key, ...r }).catch(() => null)));
+    const order = { pending: 0, approved: 1, rejected: 2 };
+    return json(list.filter(Boolean).sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3) || String(b.at).localeCompare(String(a.at))));
+  },
+  "PATCH /reviews": async (req) => {
+    const b = await req.json().catch(() => ({}));
+    if (!/^r\/\d{10,16}-[a-f0-9]{8}$/.test(b.id || "")) return json({ error: "bad id" }, 400);
+    const s = getStore("reviews"), cur = await s.get(b.id, { type: "json" }).catch(() => null);
+    if (!cur) return json({ error: "Not found" }, 404);
+    if ("status" in b) {
+      if (!["pending", "approved", "rejected"].includes(b.status)) return json({ error: "bad status" }, 400);
+      cur.status = b.status; cur.decided_at = new Date().toISOString();
+    }
+    if ("reason" in b) cur.reason = String(b.reason || "").slice(0, 300);
+    if ("reply" in b) cur.reply = String(b.reply || "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, 800);
+    await s.setJSON(b.id, cur);
+    return json({ ok: true, id: b.id, ...cur });
+  },
+  "DELETE /reviews": async (req) => {
+    const id = new URL(req.url).searchParams.get("id") || "";
+    if (!/^r\/\d{10,16}-[a-f0-9]{8}$/.test(id)) return json({ error: "bad id" }, 400);
+    await getStore("reviews").delete(id);
+    return json({ ok: true });
   },
 };
 
