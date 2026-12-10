@@ -69,8 +69,9 @@ export async function runRetention({ getStore = realGetStore, now = Date.now(), 
   // 4. Reviews that were never published
   await eachJSON(getStore("reviews"), "r/", (r) => r.status !== "approved" && older(r.at, RULES.reviewsDays), "reviews_unpublished");
 
-  // 5. Rate-limit records
+  // 5. Rate-limit records (forms and uploads) and failed admin sign-in records (IP addresses)
   await eachJSON(getStore("throttle"), "", (r) => Number.isFinite(r.start) && r.start < now - RULES.throttleDays * DAY, "throttle");
+  await eachJSON(getStore("admin"), "fail/", (r) => (r.at || 0) < now - RULES.throttleDays * DAY && (r.until || 0) < now, "admin_signin_records");
 
   // 6. Booking records (and their admin notes) after the 6-year tax record period
   if (!timeUp()) {
