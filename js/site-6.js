@@ -44,9 +44,8 @@ if(q==="success"){
   if(window.ylsT)ylsT("booked",{});
   if(sid)fetch("/api/booking?session_id="+encodeURIComponent(sid),{cache:"no-store"}).then(function(r){return r.json();}).then(function(b){
     if(!b||!b.ok)return;paint(b);
-    if(b.notify&&b.notify.to){let sent=false;try{sent=sessionStorage.getItem("ylsMail_"+sid)==="1";}catch(e){}
-      if(!sent)fetch("https://formsubmit.co/ajax/"+encodeURIComponent(b.notify.to),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(b.notify.data)})
-        .then(function(r){if(r.ok){try{sessionStorage.setItem("ylsMail_"+sid,"1");}catch(e){}}}).catch(function(){});}
+    // The server returns "notify" only the first time it records a booking, so the emails are never sent twice.
+    if(b.notify&&b.notify.to)fetch("https://formsubmit.co/ajax/"+encodeURIComponent(b.notify.to),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(b.notify.data)}).catch(function(){});
   }).catch(function(){});
 }
 if(q==="cancelled"){say("Payment was cancelled. Your card has not been charged.",true);if(window.ylsT)ylsT("pay_cancel",{});
@@ -89,6 +88,8 @@ async function openCx(){
 cxE("cxClose").addEventListener("click",closeCx);
 cx.addEventListener("click",function(e){if(e.target===cx)closeCx();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCx();});
+/* Keep keyboard focus inside the payment dialog while it is open (aria-modal) */
+cx.addEventListener("keydown",function(e){if(e.key!=="Tab"||cx.hidden)return;const f=[...cx.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]):not([tabindex="-1"]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(function(x){return x.offsetParent!==null;});if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&(document.activeElement===a||document.activeElement===cxE("cxH"))){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}});
 cxE("cxStripe").addEventListener("click",function(){goStripe(cxE("cxStripe"));});
 cxE("cxCopy").addEventListener("click",function(){const b=cxE("cxCopy"),a=cxCfg.address;function sel(){const r=document.createRange();r.selectNodeContents(cxE("cxAddr"));const x=getSelection();x.removeAllRanges();x.addRange(r);b.textContent="Selected";}try{navigator.clipboard.writeText(a).then(function(){b.textContent="Copied";if(window.ylsT)ylsT("clk",{t:"cx_copy"});},sel);}catch(e){sel();}});
 function shrink(file){return new Promise(function(res){

@@ -77,7 +77,7 @@ def main():
     s = sub_once(r'(<div class="score"><b>)[\d.]+(</b>)', lambda m: m.group(1) + rating + m.group(2), s, "score")
     s = sub_once(r'\d+ verified Airbnb reviews, [A-Za-z]+ \d{4}',
                  f"{count} verified Airbnb reviews, {checked}", s, "score caption")
-    s = sub_once(r'(<span class="bk__rate"[^>]*>.*?</svg> )[\d.]+ · \d+(</span>)',
+    s = sub_once(r'(<span class="bk__rate"[^>]*>.*?</svg> )[\d.]+ · \d+((?: <small[^>]*>[^<]*</small>)?</span>)',
                  lambda m: f"{m.group(1)}{rating} · {count}{m.group(2)}", s, "hero badge")
     s = sub_once(r'<b>[\d.]+ guest rating</b>\d+ (?:verified stays|Airbnb reviews)',
                  f"<b>{rating} guest rating</b>{count} Airbnb reviews", s, "highlight")

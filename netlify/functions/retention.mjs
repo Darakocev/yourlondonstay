@@ -58,6 +58,13 @@ export async function runRetention({ getStore = realGetStore, now = Date.now(), 
     await remove(analytics, blobs.map((b) => b.key), "analytics");
   }
 
+  // 1b. Daily random keys used to make the visitor code (track.mjs): keep only today's and yesterday's
+  if (!timeUp()) {
+    const salts = getStore("analytics-salt"), { blobs } = await salts.list();
+    const keepFrom = new Date(now - DAY).toISOString().slice(0, 10);
+    await remove(salts, blobs.map((b) => b.key).filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k) && k < keepFrom), "analytics_salts");
+  }
+
   // 2. Optional 5% offer sign-ups, and the old visit links ("sid/…") that are no longer used
   const leads = getStore("leads");
   await eachJSON(leads, "email/", (r) => older(r.at, RULES.leadsDays), "leads");

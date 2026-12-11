@@ -37,7 +37,7 @@
 <meta property="og:description" content="Self-contained 1-bed guest suite for up to 4 guests. Short lets and monthly stays with bills included. Rated 4.95 by guests on Airbnb.">
 <meta property="og:image" content="https://yourlondonstay.com/img/hero.webp">
 <link rel="preload" href="fonts/playfair-display-latin-500-normal.woff2?v=2" as="font" type="font/woff2" crossorigin>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["LodgingBusiness","Apartment"],"name":"Your London Stay – The Hammersmith Apartment","description":"A bright, self-contained one-bedroom guest suite in Hammersmith, West London, for up to 4 guests, 10 minutes' walk from Barons Court Underground station. Short lets, monthly rentals and long stays with bills included.","url":"https://yourlondonstay.com/","image":"https://yourlondonstay.com/img/hero.webp","email":"4yourlondonstay@gmail.com","telephone":"+447848108122","address":{"@type":"PostalAddress","streetAddress":"Lampeter Square","addressLocality":"London","postalCode":"W6","addressCountry":"GB"},"numberOfBedrooms":1,"occupancy":{"@type":"QuantitativeValue","maxValue":4},"checkinTime":"12:00","checkoutTime":"11:00","petsAllowed":false,"priceRange":"££","sameAs":["https://www.instagram.com/your.london.stay/","https://www.airbnb.co.uk/rooms/1245107111113572905"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["LodgingBusiness","Apartment"],"name":"Your London Stay – The Hammersmith Apartment","description":"A bright, self-contained one-bedroom guest suite in Hammersmith, West London, for up to 4 guests, 10 minutes' walk from Barons Court Underground station. Short lets, monthly rentals and long stays with bills included.","url":"https://yourlondonstay.com/","image":"https://yourlondonstay.com/img/hero.webp","email":"4yourlondonstay@gmail.com","telephone":"+447848108122","address":{"@type":"PostalAddress","streetAddress":"43 Lampeter Square","addressLocality":"London","postalCode":"W6 8PS","addressCountry":"GB"},"numberOfBedrooms":1,"occupancy":{"@type":"QuantitativeValue","maxValue":4},"checkinTime":"12:00","checkoutTime":"11:00","petsAllowed":false,"priceRange":"££","sameAs":["https://www.instagram.com/your.london.stay/","https://www.airbnb.co.uk/rooms/1245107111113572905"]}</script>
 <style>
 :root{--brass-text:#7f6128}
 .skip{position:absolute;left:12px;top:-80px;z-index:200;background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none}
@@ -47,6 +47,8 @@ main:focus{outline:none}
 html body .section .eyebrow,html body .intro__text .eyebrow,html body .rvf__intro .eyebrow,html body .host__txt .eyebrow,html body .g .tag{color:var(--brass-text)}
 html body .journeys span{color:var(--brass-text)}
 html body .cx__col--c h3{color:var(--brass-text)}
+.bk__src{font-size:.72em;font-weight:500;color:var(--muted);margin-left:2px}
+@media (max-width:760px){html{scroll-padding-bottom:96px}}
 /* star rating: the hidden radio buttons were full-width and covered the labels, so clicks picked the wrong rating */
 html body .rvstars__row{position:relative}
 html body .rvstars input{position:absolute;opacity:0;width:1px;height:1px;min-width:0;min-height:0;max-height:1px;margin:0;padding:0;border:0;clip-path:inset(50%);overflow:hidden;pointer-events:none}
@@ -618,7 +620,7 @@ body.gal-open{overflow:hidden}
     <aside class="card-q bk" aria-label="Book your stay" id="heroCard">
       <div id="book" class="bk__top">
         <div class="quote__price"><b id="qRate"></b><span id="qRateLbl">Add your dates to see the price</span></div>
-        <span class="sr-only">Airbnb guest rating out of 5, and number of Airbnb reviews:</span><span class="bk__rate" title="Airbnb guest rating · number of reviews"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/></svg> 4.95 · 20</span>
+        <span class="sr-only">Airbnb guest rating out of 5, and number of Airbnb reviews:</span><span class="bk__rate" title="Airbnb guest rating · number of reviews"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/></svg> 4.95 · 20 <small class="bk__src">Airbnb</small></span>
       </div>
       <div class="bk__dates">
         <div class="qrow">
@@ -789,7 +791,7 @@ body.gal-open{overflow:hidden}
     <p class="small muted" style="margin-top:20px">All 20 Airbnb reviews, newest first. Reviews are lightly shortened. Last checked December 2026. <a href="https://www.airbnb.co.uk/rooms/1245107111113572905" target="_blank" rel="noopener">Read the full reviews on Airbnb</a></p>
     <!-- AIRBNB-REVIEWS:END -->
     <div id="rvLiveWrap" hidden>
-      <h3 class="rv-h">From guests who booked with us directly</h3>
+      <h3 class="rv-h">Reviews sent to us directly</h3>
       <div class="reviews" id="rvLive"></div>
     </div>
     <div class="rvf" id="leave-review">
@@ -848,11 +850,11 @@ body.gal-open{overflow:hidden}
   <div class="wrap">
     <div class="head"><p class="eyebrow">Short lets &amp; long stays</p><h2 id="staysH">A London apartment for every kind of stay</h2><p class="lead">A short let for a few nights, a monthly stay instead of a serviced apartment, or a long-term company let from February 2027: the apartment works as your base in West London.</p></div>
     <div class="why">
-      <div><h3>Short lets &amp; city breaks</h3><p>A short-term rental in London with the whole apartment to yourself: a kitchen, a separate bedroom and room for up to 4, instead of a hotel room.</p></div>
+      <div><h3>Short lets &amp; city breaks</h3><p>A short-term rental in London with the whole suite to yourself: a kitchen, a separate bedroom and room for up to 4, instead of a hotel room.</p></div>
       <div><h3>Monthly stays</h3><p>A furnished monthly stay in West London with bills, Wi-Fi and Netflix included, and 28% off stays of 28 nights or more.</p></div>
       <div><h3>Company lets from Feb 2027</h3><p>For companies, NHS trusts and relocation teams: a furnished long-term company let from 1 February 2027 at £2,200 per month, every bill included, under a written agreement. Ask us below.</p></div>
       <div><h3>NHS &amp; hospital staff</h3><p>Accommodation near Charing Cross Hospital for doctors, nurses and locums, with Hammersmith and Chelsea &amp; Westminster hospitals a short trip away.</p></div>
-      <div><h3>Corporate &amp; business stays</h3><p>An alternative to corporate housing and serviced apartments, with 1 Gbps wired internet, a desk and invoices for companies.</p></div>
+      <div><h3>Corporate &amp; business stays</h3><p>An alternative to corporate housing and serviced apartments, with wired internet up to 1 Gbps, a desk and invoices for companies.</p></div>
       <div><h3>Heathrow &amp; the Piccadilly line</h3><p>An apartment near Barons Court, with direct trains to Heathrow Airport, South Kensington, Knightsbridge and the West End.</p></div>
       <div><h3>Concerts &amp; exhibitions</h3><p>Stay near the Eventim Apollo, Riverside Studios and the Lyric in Hammersmith, and a short ride from Olympia London.</p></div>
       <div><h3>Families &amp; sport</h3><p>A family-friendly stay near Queen’s Club, Fulham FC at Craven Cottage and the Thames riverside in Hammersmith and Fulham.</p></div>
@@ -1003,14 +1005,14 @@ body.gal-open{overflow:hidden}
     <div class="foot__grid">
       <div style="display:grid;gap:16px;align-content:start">
         <a class="logo" href="#top"><svg viewBox="0 0 40 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 47V20a16 16 0 0 1 32 0v27"/><path d="M9 20a11 11 0 0 1 22 0Z"/><path d="M20 9v11M12.2 12.2 20 20M27.8 12.2 20 20M9 20h22"/><path d="M9 47V25h22v22M20 25v22"/></g><circle cx="23.5" cy="37" r="1.4" fill="#b8924f"/></svg><span><b>Your London Stay</b><i>Hammersmith · W6</i></span></a>
-        <p class="small">Lampeter Square, London W6 8PS</p>
+        <p class="small">43 Lampeter Square, London W6 8PS</p>
       </div>
       <div><h2 class="foot__h">Your stay</h2><ul><li><a href="#apartment">The apartment</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#book">Prices &amp; dates</a></li><li><a href="#faq">House rules &amp; FAQ</a></li><li><a href="/terms/">Booking Terms</a></li></ul></div>
       <div><h2 class="foot__h">Explore</h2><ul><li><a href="#location">Location</a></li><li><a href="#guide">London guide</a></li><li><a href="#reviews">Reviews</a></li></ul></div>
       <div><h2 class="foot__h">Contact</h2><ul><li><a href="https://wa.me/447848108122" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="#contact">Email us</a></li><li><a href="https://www.instagram.com/your.london.stay/" target="_blank" rel="noopener">Instagram</a></li></ul></div>
     </div>
     <div class="foot__legal">
-      <p>Your London Stay is a trading name of Darko Kotsev, a sole trader. Lampeter Square, London W6 8PS, United Kingdom (full postal address on request and in every booking confirmation). Email <a href="mailto:4yourlondonstay@gmail.com">4yourlondonstay@gmail.com</a> · Phone and WhatsApp <a href="tel:+447848108122">+44 7848 108122</a></p>
+      <p>Your London Stay is a trading name of Darko Kotsev, a sole trader. 43 Lampeter Square, London W6 8PS, United Kingdom. Email <a href="mailto:4yourlondonstay@gmail.com">4yourlondonstay@gmail.com</a> · Phone and WhatsApp <a href="tel:+447848108122">+44 7848 108122</a></p>
       <nav aria-label="Legal information"><ul><li><a href="/privacy/">Privacy Notice</a></li><li><a href="/terms/">Booking Terms</a></li><li><a href="/cancellation-policy/">Cancellation &amp; Refunds</a></li><li><a href="/cookies/">Cookie Policy</a></li><li><a href="/accessibility/">Accessibility</a></li><li><button type="button" data-consent-open>Privacy settings</button></li></ul></nav>
     </div>
     <div class="foot__base"><span>© 2026 Your London Stay</span><span>Prices in GBP per night for the whole suite, with no extra fees.</span></div>
@@ -1047,7 +1049,7 @@ body.gal-open{overflow:hidden}
           <form id="cxForm" novalidate>
             <div class="two"><label>Full name<input type="text" name="name" autocomplete="name" required maxlength="80"></label><label>Email<input type="email" name="email" autocomplete="email" required maxlength="120"></label></div>
             <div class="two"><label>WhatsApp / phone (optional)<input type="tel" name="phone" autocomplete="tel" maxlength="40"></label><label>Transaction ID / hash (optional)<input type="text" name="txid" maxlength="160" autocomplete="off" spellcheck="false"></label></div>
-            <label class="cx__file">Screenshot of your transaction<input type="file" name="screenshot" id="cxFile" accept="image/*" required></label>
+            <label class="cx__file">Screenshot of your transaction (crop it to show only this payment)<input type="file" name="screenshot" id="cxFile" accept="image/*" required></label>
             <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
             <button class="btn btn--primary" type="submit" id="cxSend">Confirm my payment</button>
             <p class="cx__msg" id="cxMsg" role="alert" hidden></p>

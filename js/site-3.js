@@ -7,6 +7,7 @@
     weekday:125, weekend:152, weekendNights:[5,6],      // Fri & Sat nights
     guestExtra:{3:38,4:53},                             // added per night for the 3rd and 4th guest
     discounts:[[28,0.28],[7,0.07]],                     // [min nights, discount]
+    maxNights:90,                                        // longer stays only by separate agreement (keep in sync with netlify/lib/pricing.mjs)
     airbnb:"https://www.airbnb.co.uk/rooms/1245107111113572905",
     whatsapp:"447848108122",
     formEndpoint:"/"
@@ -123,7 +124,7 @@
   $("calMonths").addEventListener("click",function(e){
     var b=e.target.closest(".day");if(!b||b.disabled)return;var t=+b.dataset.t,h=$("calHint");
     if(!cin||cout){if(!free(t))return;cin=t;cout=null;h.textContent="Now select your check-out date.";if(window.ylsT)ylsT("cal_in",{in:key(t)});}
-    else if(t>cin&&t<=maxOut(cin)){var ms=dayO(cin).minStay||1;if(Math.round((t-cin)/DAY)<ms){h.textContent="The minimum stay from this check-in date is "+ms+" nights.";return;}cout=t;h.textContent="Your dates are set. Book now and pay securely, or message us on WhatsApp.";}
+    else if(t>cin&&t<=maxOut(cin)){var ms=dayO(cin).minStay||1;if(Math.round((t-cin)/DAY)<ms){h.textContent="The minimum stay from this check-in date is "+ms+" nights.";return;}if(Math.round((t-cin)/DAY)>CFG.maxNights){h.textContent="For stays of more than "+CFG.maxNights+" nights, please message us.";return;}cout=t;h.textContent="Your dates are set. Book now and pay securely, or message us on WhatsApp.";}
     else if(free(t)){cin=t;h.textContent="Check-in updated. Now select your check-out date.";if(window.ylsT)ylsT("cal_in",{in:key(t)});}
     else return;
     render();

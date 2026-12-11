@@ -12,6 +12,7 @@ import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { throttled } from "../lib/throttle.mjs";
 import { key, priceStay, promoFor, normCode, applyPromo, loadRates } from "../lib/pricing.mjs";
+import { termsOk } from "../lib/terms.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 // Owner's BNB Chain wallet (checked: QR code and EIP-55 checksum). Netlify env CRYPTO_ADDRESS overrides it.
@@ -97,8 +98,8 @@ export default async (req, ctx) => {
   if (!type) return json({ error: "The screenshot must be a JPG, PNG, WEBP or HEIC image." }, 400);
   if (file.size > 5e6) return json({ error: "The screenshot is too large. Please use a smaller image (under 5 MB)." }, 413);
 
-  const terms = /^\d{4}-\d{2}-\d{2}$/.test(clean(f.get("terms"), 10)) ? clean(f.get("terms"), 10) : "";
-  if (!terms) return json({ error: "Please accept the Booking Terms and the Cancellation Policy first." }, 400);
+  const terms = termsOk(clean(f.get("terms"), 10)) ? clean(f.get("terms"), 10) : "";
+  if (!terms) return json({ error: f.get("terms") ? "Our Booking Terms have been updated. Please reload the page and accept them again." : "Please accept the Booking Terms and the Cancellation Policy first." }, 400);
   const q = await quote(c, { checkIn: f.get("checkIn"), checkOut: f.get("checkOut"), guests: f.get("guests"), promo: f.get("promo") });
   if (q.error) return json({ error: q.error }, q.status);
   const rate = await gbpRate(c.coin);
@@ -125,7 +126,7 @@ export default async (req, ctx) => {
     `Cancellation: full refund if you cancel at least 45 days before check-in. After that the booking is non-refundable, but we refund any nights we manage to re-book. Crypto refunds are made in the same coin, to the wallet you paid from. The 14-day cooling-off period does not apply to accommodation booked for specific dates.\n\n` +
     `Your booking is subject to our Booking Terms and House Rules (https://yourlondonstay.com/terms/), Cancellation & Refund Policy (https://yourlondonstay.com/cancellation-policy/) and Privacy Notice (https://yourlondonstay.com/privacy/).\n\n` +
     `Questions? Reply to this email, or WhatsApp +44 7848 108122.\n\nDarko\nYour London Stay · yourlondonstay.com\n` +
-    `Your London Stay is a trading name of Darko Kotsev, a sole trader, Lampeter Square, London W6 8PS, United Kingdom.`;
+    `Your London Stay is a trading name of Darko Kotsev, a sole trader, 43 Lampeter Square, London W6 8PS, United Kingdom.`;
   const notify = {
     to: process.env.BOOKING_EMAIL || "4yourlondonstay@gmail.com",
     data: {

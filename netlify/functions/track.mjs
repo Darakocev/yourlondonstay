@@ -1,8 +1,11 @@
-// Cookieless first-party visitor analytics for yourlondonstay.com.
+// Cookieless first-party visitor statistics for yourlondonstay.com.
 // Stores one small JSON record per event in Netlify Blobs (store "analytics").
 // No cookies, nothing stored on the visitor's device, no IP address stored:
-// visitors are counted with a one-way hash of IP + browser + date that changes every day.
+// visitors are counted with a one-way hash of IP + browser + date, made with a random key that changes every day.
+// The daily keys are deleted after 2 days (retention.mjs), so a visitor code can never be turned back into an IP address.
+// "dc" marks events from visitors who opted in to visit details (js/consent.js); only those appear individually in /admin.
 import { getStore } from "@netlify/blobs";
+import { randomBytes } from "node:crypto";
 
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pingdom|preview|facebookexternalhit|whatsapp\/|curl|python|wget|monitor/i;
 const ALLOWED = new Set([
@@ -15,6 +18,21 @@ const clip = (v, n = 120) => (v == null ? undefined : String(v).slice(0, n));
 async function hash(s) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(b)].slice(0, 8).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+let saltCache = { day: "", salt: "" };
+async function daySalt(day) {
+  if (saltCache.day === day) return saltCache.salt;
+  let salt = "";
+  try {
+    const s = getStore({ name: "analytics-salt", consistency: "strong" });
+    salt = (await s.get(day)) || "";
+    if (!salt) { await s.set(day, randomBytes(16).toString("hex"), { onlyIfNew: true }).catch(() => {}); salt = (await s.get(day)) || ""; }
+  } catch {}
+  // Last resort if storage is unavailable: a random key for this function instance (never reversible).
+  if (!salt) salt = randomBytes(16).toString("hex");
+  saltCache = { day, salt };
+  return salt;
 }
 
 function device(ua) {
@@ -34,7 +52,7 @@ export default async (req, context) => {
 
   const now = new Date();
   const day = now.toISOString().slice(0, 10);
-  const salt = process.env.ANALYTICS_SALT || "yls";
+  const salt = await daySalt(day);
   const vid = await hash(`${salt}|${day}|${context.ip || ""}|${ua}`);
   const geo = context.geo || {};
   const store = getStore("analytics");
@@ -51,6 +69,7 @@ export default async (req, context) => {
       dev: device(ua),
       ig: /Instagram/i.test(ua) || undefined,
       fb: /FBAN|FBAV/i.test(ua) || undefined,
+      dc: e.dc === 1 ? 1 : undefined,
       d: e.d && typeof e.d === "object"
         ? Object.fromEntries(Object.entries(e.d).slice(0, 12).map(([k, v]) => [clip(k, 20), typeof v === "number" ? v : clip(v)]))
         : undefined,

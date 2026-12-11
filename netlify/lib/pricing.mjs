@@ -8,7 +8,7 @@ export const CFG = {
   weekday: 125, weekend: 152, weekendNights: [5, 6],
   guestExtra: { 3: 38, 4: 53 },
   discounts: [[28, 0.28], [7, 0.07]],
-  maxGuests: 4, maxNights: 120,
+  maxGuests: 4, maxNights: 90, // longer stays only under a separate written agreement (Booking Terms)
 };
 export const DAY = 864e5;
 export const parse = (k) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
@@ -43,7 +43,7 @@ export function priceStay(checkIn, checkOut, guests, R = DEFAULT_RATES) {
   if (!Number.isFinite(cin) || !Number.isFinite(cout) || cout <= cin) return { error: "Please choose valid dates.", status: 400 };
   if (!(g >= 1 && g <= CFG.maxGuests)) return { error: "Up to 4 guests.", status: 400 };
   const n = Math.round((cout - cin) / DAY);
-  if (n > CFG.maxNights) return { error: "For stays over 120 nights, please message us.", status: 400 };
+  if (n > CFG.maxNights) return { error: `For stays of more than ${CFG.maxNights} nights, please message us.`, status: 400 };
   let sub = 0;
   for (let t = cin; t < cout; t += DAY) {
     if (t < today || t > parse(CFG.lastDate) || blocked.has(key(t)) || (R.days[key(t)] || {}).closed) return { error: "Some of those nights are no longer available. Please choose other dates.", status: 409 };

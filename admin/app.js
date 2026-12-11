@@ -36,7 +36,7 @@ const Demo = (() => {
     if (path === '/prices' && m === 'GET') return P;
     if (path === '/prices') { const b = opt.body; ['weekday', 'weekend', 'min_stay'].forEach(k => { if (b[k]) P[k] = +b[k]; });
       (b.dates || []).forEach(d => b.reset ? delete P.overrides[d] : P.overrides[d] = { p: +b.price || 0, m: +b.min_stay || 1, b: b.blocked ? 1 : 0 }); return { ok: true }; }
-    if (path === '/live') return { live: visitors.filter(v => Date.now() - Date.parse(v.last) < 5 * 60e3), recent: visitors, today: 37, week: 214,
+    if (path === '/live') return { live: visitors.filter(v => Date.now() - Date.parse(v.last) < 5 * 60e3), onlineAll: 4, recent: visitors, today: 37, week: 214,
       countries: [['United Kingdom', 14], ['United States', 6], ['Germany', 4], ['North Macedonia', 3]], sources: [['google', 12], ['instagram', 9], ['direct', 7], ['airbnb', 3]],
       reminders: [{ code: 'STAY5-9F2E1A', email: 'olivia@example.com', created_at: new Date(Date.now() - 2 * 3600e3).toISOString(), expires_at: new Date(Date.now() + 22 * 3600e3).toISOString(), used_at: null }] };
     if (path.startsWith('/visitor')) { const v = visitors.find(x => x.sid === path.split('=')[1]); return { visitor: v, lead: null, events: v._ev }; }
@@ -93,7 +93,7 @@ async function Dashboard() {
   view.innerHTML = `
   <div class="top"><div><h1>Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, Darko</h1><div class="sub">43 Lampeter Square · Hammersmith W6</div></div></div>
   <div class="grid k4">
-    <div class="card kpi"><div class="l"><span class="live-dot"></span>Live on site</div><div class="v">${an.live.length}</div><div class="d">last 5 minutes</div></div>
+    <div class="card kpi"><div class="l"><span class="live-dot"></span>Live on site</div><div class="v">${an.onlineAll ?? an.live.length}</div><div class="d">last 5 minutes</div></div>
     <div class="card kpi"><div class="l">Visits (7 days)</div><div class="v">${an.week}</div><div class="d">${an.today} in last 24h</div></div>
     <div class="card kpi"><div class="l">Bookings this month</div><div class="v">${gbp(revenue)}</div><div class="d">direct, by check-in</div></div>
     <div class="card kpi"><div class="l">Needs attention</div><div class="v" style="color:${todo.length ? 'var(--warn)' : 'var(--ok)'}">${todo.length}</div><div class="d">confirmations / requests</div></div>
@@ -248,9 +248,10 @@ async function Analytics() {
   const load = async () => {
     const a = await api('/live');
     view.innerHTML = `<div class="top"><div><h1>Analytics</h1><div class="sub">Live visitors on yourlondonstay.com · refreshes every 15 s · <a href="/admin/stats.html">full monitoring report</a></div></div></div>
-    <div class="grid k4"><div class="card kpi"><div class="l"><span class="live-dot"></span>Online now</div><div class="v">${a.live.length}</div></div>
+    <div class="grid k4"><div class="card kpi"><div class="l"><span class="live-dot"></span>Online now</div><div class="v">${a.onlineAll ?? a.live.length}</div></div>
       <div class="card kpi"><div class="l">Visits 24h</div><div class="v">${a.today}</div></div><div class="card kpi"><div class="l">Visits 7 days</div><div class="v">${a.week}</div></div>
       <div class="card kpi"><div class="l">5% emails sent</div><div class="v">${a.reminders.length}</div><div class="d">${a.reminders.filter(r => r.used_at).length} used</div></div></div>
+    <p class="info" style="margin-top:16px">Everyone is counted. Individual visits are listed only for visitors who chose <b>Accept all</b> or switched on <b>Visit details</b> in Privacy settings (UK PECR). Statistics are never linked to names, emails or bookings.</p>
     <div class="card" style="margin-top:16px"><h3><span class="live-dot"></span>On the site right now</h3><div class="tbl"><table><tr><th>Location</th><th>Doing now</th><th>Actions</th><th>Source</th><th>Last active</th><th></th></tr>
       ${a.live.map(visRow).join('') || '<tr><td colspan=6 class=sub>Nobody online at the moment</td></tr>'}</table></div></div>
     <div class="grid k2" style="margin-top:16px">

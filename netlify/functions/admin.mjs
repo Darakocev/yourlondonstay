@@ -38,6 +38,7 @@ function visitorsFrom(events) {
     if (!e.sid) continue;
     const v = m.get(e.sid) || { sid: e.sid, first: e.t, events: 0 };
     v.last = e.t; v.events++; v.current = label(e);
+    if (e.dc === 1) v.dc = true; // visitor opted in to visit details (js/consent.js)
     v.country = v.country || e.cn || e.c; v.city = v.city || e.city; v.device = v.device || e.dev;
     if (e.e === "pv") { v.source = e.d?.src || e.d?.ref || "direct"; }
     m.set(e.sid, v);
@@ -82,15 +83,17 @@ const routes = {
     const recentKeys = [], seen = new Set();
     for (let i = keys.length - 1; i >= 0 && seen.size < 40; i--) if (keys[i].sid && !seen.has(keys[i].sid)) seen.add(keys[i].sid);
     for (const p of keys) if (p.sid && seen.has(p.sid)) recentKeys.push(p);
-    const visitors = visitorsFrom(await fetchEvents(recentKeys.slice(-600)));
-    const live = visitors.filter((v) => Date.parse(v.last) > now - 5 * 60e3);
+    // Everyone is counted; only visitors who opted in to visit details are listed one by one.
+    const all = visitorsFrom(await fetchEvents(recentKeys.slice(-600)));
+    const onlineAll = all.filter((v) => Date.parse(v.last) > now - 5 * 60e3);
+    const visitors = all.filter((v) => v.dc), live = onlineAll.filter((v) => v.dc);
     const weekKeys = await eventKeys(7, now - 7 * DAY);
     const uniq = (arr) => new Set(arr.filter((p) => p.sid).map((p) => p.sid)).size;
-    const count = (f) => Object.entries(visitors.reduce((a, v) => ((a[f(v)] = (a[f(v)] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const count = (f) => Object.entries(all.reduce((a, v) => ((a[f(v)] = (a[f(v)] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1]).slice(0, 8);
     const codes = getStore("codes"), { blobs } = await codes.list();
     const reminders = (await Promise.all(blobs.map((b) => codes.get(b.key, { type: "json" }).then((r) => r && { code: b.key, ...r })))).filter(Boolean)
       .sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 30);
-    return json({ live, recent: visitors, today: uniq(keys), week: uniq(weekKeys),
+    return json({ live, onlineAll: onlineAll.length, recent: visitors, today: uniq(keys), week: uniq(weekKeys),
       countries: count((v) => v.country || "Unknown"), sources: count((v) => v.source || "direct"), reminders });
   },
   "GET /visitor": async (req) => {
@@ -98,7 +101,9 @@ const routes = {
     if (!sid) return json({ error: "sid" }, 400);
     const keys = (await eventKeys(3, Date.now() - 3 * DAY)).filter((p) => p.sid === sid).slice(-300);
     const events = await fetchEvents(keys);
-    // Statistics are never linked to enquiries, emails or bookings (Privacy Notice; PECR statistics exemption).
+    // Statistics are never linked to enquiries, emails or bookings (Privacy Notice; PECR statistics exemption),
+    // and the steps of a single visit are shown only if that visitor opted in to visit details.
+    if (!events.some((e) => e.dc === 1)) return json({ error: "Visit details are only kept for visitors who allowed them." }, 404);
     return json({ visitor: visitorsFrom(events)[0] || { sid }, lead: null,
       events: events.map((e) => ({ t: e.t, e: e.e, label: label(e) })) });
   },

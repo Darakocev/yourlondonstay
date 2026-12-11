@@ -10,7 +10,7 @@
   fetch("/api/reviews").then(function(r){return r.ok?r.json():[];}).then(function(list){
     if(!list||!list.length)return;
     var box=document.getElementById("rvLive");
-    list.slice(0,12).forEach(function(v){
+    list.forEach(function(v){
       var f=el("figure","rv");f.appendChild(el("div","rv-stars","★★★★★".slice(0,v.rating)+"☆☆☆☆☆".slice(0,5-v.rating)));
       f.lastChild.setAttribute("aria-label",v.rating+" out of 5");
       f.appendChild(el("blockquote",null,"“"+v.text+"”"));

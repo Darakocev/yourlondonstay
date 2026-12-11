@@ -1,10 +1,12 @@
 /* Privacy choices for yourlondonstay.com (UK PECR and UK GDPR).
  *
- * - "stats": our own cookie-free website statistics (js/site-2.js). They run by default under the PECR exemption
- *   for statistical purposes (reg. 6 as amended by the Data (Use and Access) Act 2025). Visitors can object at any
- *   time ("Reject all" or Privacy settings), and a Global Privacy Control signal counts as an objection until the
- *   visitor makes their own choice here.
- * - "maps": the Google Maps embed, which lets Google set cookies. It loads only with consent: "Accept all",
+ * - "stats": our own cookie-free website statistics (js/site-2.js), used only to count visits and improve the site.
+ *   They run by default under the PECR exemption for statistical purposes (reg. 6 as amended by the Data (Use and
+ *   Access) Act 2025). Visitors can object at any time ("Reject all" or Privacy settings), and a Global Privacy Control
+ *   signal counts as an objection until the visitor makes their own choice here.
+ * - "detail": optional visit details (the steps of one visit and the exact dates looked at), shown to the owner in
+ *   /admin. Off unless the visitor opts in ("Accept all" or the switch in Privacy settings).
+ * - "maps": the Google Maps embed, which lets Google set cookies. Loads only with consent: "Accept all",
  *   the switch in Privacy settings, or the "Show the map" button.
  *
  * The choice is kept in localStorage "yls_consent" for 12 months (strictly necessary to remember it).
@@ -12,7 +14,7 @@
  */
 (function () {
   "use strict";
-  var KEY = "yls_consent", VERSION = 1, TTL = 365 * 864e5;
+  var KEY = "yls_consent", VERSION = 2, TTL = 365 * 864e5;
   var gpc = false;
   try { gpc = navigator.globalPrivacyControl === true; } catch (e) {}
 
@@ -23,10 +25,12 @@
     } catch (e) {}
     return null;
   }
-  var state = load(), listeners = [], banner = null, dialog = null;
+  var state = load(), listeners = [], banner = null, dialog = null, padBefore = null;
 
-  function save(stats, maps) {
-    state = { v: VERSION, at: Date.now(), stats: !!stats, maps: !!maps };
+  // stats: true / false = the visitor's own choice, null = not chosen (default applies)
+  function save(stats, detail, maps) {
+    var s = stats === true || stats === false ? stats : null;
+    state = { v: VERSION, at: Date.now(), stats: s, detail: !!detail && s !== false, maps: !!maps };
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     removeBanner();
     applyMaps();
@@ -36,13 +40,15 @@
 
   var api = window.ylsConsent = {
     // Statistics: on unless the visitor objected (their own choice wins over a browser GPC signal).
-    stats: function () { return state ? state.stats : !gpc; },
+    stats: function () { return state && typeof state.stats === "boolean" ? state.stats : !gpc; },
+    // Visit details: only with the visitor's opt-in.
+    detail: function () { return api.stats() && !!(state && state.detail); },
     maps: function () { return !!(state && state.maps); },
     decided: function () { return !!state; },
-    get: function () { return { stats: api.stats(), maps: api.maps(), decided: !!state, gpc: gpc }; },
-    acceptAll: function () { save(true, true); },
-    rejectAll: function () { save(false, false); },
-    set: function (o) { save(o && o.stats, o && o.maps); },
+    get: function () { return { stats: api.stats(), detail: api.detail(), maps: api.maps(), decided: !!state, gpc: gpc }; },
+    acceptAll: function () { save(true, true, true); },
+    rejectAll: function () { save(false, false, false); },
+    set: function (o) { save(o && o.stats, o && o.detail, o && o.maps); },
     open: function () { openDialog(); },
     onChange: function (f) { if (typeof f === "function") listeners.push(f); }
   };
@@ -53,15 +59,20 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  function link(href, text) { var a = el("a", { href: href }, text); return a; }
+  function link(href, text) { return el("a", { href: href }, text); }
 
   /* ---------- Banner (first visit, until a choice is made) ---------- */
+  function padForBanner() {
+    // WCAG 2.4.11: keep focused elements from scrolling under the fixed banner
+    if (!banner) return;
+    document.documentElement.style.scrollPaddingBottom = (banner.offsetHeight + 24) + "px";
+  }
   function showBanner() {
     if (banner || state) return;
     banner = el("section", { "class": "yls-cb", "aria-labelledby": "ylsCbH" });
     banner.appendChild(el("h2", { id: "ylsCbH" }, "Your privacy choices"));
     var p = el("p");
-    p.appendChild(document.createTextNode("We use our own website statistics without cookies to see how the site is used, and nothing for advertising. Google Maps loads only if you allow it, because Google sets cookies. You can turn statistics off and change your choices at any time in Privacy settings. "));
+    p.appendChild(document.createTextNode("We count visits with our own statistics, without cookies, and use nothing for advertising. If you choose “Accept all”, we can also see the steps of your visit (not who you are), and Google Maps can load, which sets Google cookies. You can turn statistics off at any time in Privacy settings. "));
     p.appendChild(link("/cookies/", "Cookie Policy"));
     banner.appendChild(p);
     var row = el("div", { "class": "yls-cb__row" });
@@ -74,8 +85,15 @@
     row.appendChild(a); row.appendChild(r); row.appendChild(s);
     banner.appendChild(row);
     document.body.appendChild(banner);
+    padBefore = document.documentElement.style.scrollPaddingBottom;
+    padForBanner();
+    window.addEventListener("resize", padForBanner);
   }
-  function removeBanner() { if (banner && banner.parentNode) banner.parentNode.removeChild(banner); banner = null; }
+  function removeBanner() {
+    if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+    if (banner) { document.documentElement.style.scrollPaddingBottom = padBefore || ""; window.removeEventListener("resize", padForBanner); }
+    banner = null;
+  }
 
   /* ---------- Settings dialog ---------- */
   function option(id, label, help, checked, disabled) {
@@ -90,7 +108,7 @@
   function openDialog() {
     var opener = document.activeElement;
     if (typeof window.HTMLDialogElement !== "function") { // very old browsers: simple fallback
-      if (window.confirm("Allow statistics and Google Maps on this website? Choose Cancel to turn both off.")) api.acceptAll(); else api.rejectAll();
+      if (window.confirm("Allow statistics, visit details and Google Maps on this website? Choose Cancel to turn them all off.")) api.acceptAll(); else api.rejectAll();
       return;
     }
     if (dialog && dialog.parentNode) dialog.parentNode.removeChild(dialog);
@@ -104,11 +122,12 @@
     intro.appendChild(link("/privacy/", "Privacy Notice"));
     intro.appendChild(document.createTextNode("."));
     f.appendChild(intro);
-    if (gpc && !state) f.appendChild(el("p", null, "Your browser sends a Global Privacy Control signal, so statistics are off unless you switch them on here."));
+    if (gpc && !(state && typeof state.stats === "boolean")) f.appendChild(el("p", null, "Your browser sends a Global Privacy Control signal, so statistics are off unless you switch them on here."));
     var fs = el("fieldset");
     fs.appendChild(el("legend", { "class": "sr-only" }, "Choices"));
     fs.appendChild(option("ylsOptNec", "Strictly necessary", "Remembers these choices and keeps bookings and forms working. Always on.", true, true));
-    fs.appendChild(option("ylsOptStats", "Website statistics (no cookies)", "Pages and sections viewed, clicks, approximate location (city) and device type, kept for 14 months. Never used for advertising.", api.stats(), false));
+    fs.appendChild(option("ylsOptStats", "Website statistics (no cookies)", "Counts of pages and sections viewed, clicks, approximate location (city) and device type, kept for 14 months. Never used for advertising.", api.stats(), false));
+    fs.appendChild(option("ylsOptDetail", "Visit details (optional)", "Lets us see the steps of your visit, such as pages, clicks and the dates you look at, to find and fix problems. We cannot see who you are. Off unless you switch it on.", api.detail(), false));
     fs.appendChild(option("ylsOptMaps", "Google Maps", "Shows the interactive map of the area. Google receives your IP address and may set cookies.", api.maps(), false));
     f.appendChild(fs);
     var row = el("div", { "class": "yls-cb__row" });
@@ -118,11 +137,14 @@
     f.appendChild(row);
     dialog.appendChild(f);
     document.body.appendChild(dialog);
+    var st = document.getElementById("ylsOptStats"), dt = document.getElementById("ylsOptDetail");
+    st.addEventListener("change", function () { if (!st.checked) dt.checked = false; });
+    dt.addEventListener("change", function () { if (dt.checked) st.checked = true; });
     dialog.addEventListener("close", function () {
       var v = dialog.returnValue;
       if (v === "all") api.acceptAll();
       else if (v === "none") api.rejectAll();
-      else if (v === "save") save(document.getElementById("ylsOptStats").checked, document.getElementById("ylsOptMaps").checked);
+      else if (v === "save") save(st.checked, dt.checked, document.getElementById("ylsOptMaps").checked);
       if (dialog && dialog.parentNode) dialog.parentNode.removeChild(dialog);
       dialog = null;
       if (opener && opener.focus && document.contains(opener)) opener.focus();
@@ -135,7 +157,11 @@
     var p = el("div", { "class": "yls-map", "data-map-placeholder": "" });
     p.appendChild(el("p", null, "The interactive map is provided by Google Maps. Loading it sends your IP address to Google and lets Google set cookies."));
     var b = el("button", { type: "button" }, "Show the map");
-    b.addEventListener("click", function () { save(api.stats(), true); var fr = box.querySelector("iframe"); if (fr) fr.focus(); });
+    b.addEventListener("click", function () {
+      // Consent to the map only: statistics and visit-detail choices stay as they were.
+      save(state ? state.stats : null, state ? state.detail : false, true);
+      var fr = box.querySelector("iframe"); if (fr) fr.focus();
+    });
     p.appendChild(b);
     var small = el("p");
     var out = link(box.getAttribute("data-map-link") || "https://www.google.com/maps", "Open the map on Google Maps");
@@ -152,7 +178,8 @@
       if (api.maps()) {
         if (ph) box.removeChild(ph);
         if (!frame) {
-          frame = el("iframe", { src: box.getAttribute("data-src"), title: box.getAttribute("data-title") || "Map", loading: "lazy", referrerpolicy: "no-referrer-when-downgrade", allowfullscreen: "" });
+          // Only the site's address is sent to Google as the referrer, never the page's query string.
+          frame = el("iframe", { src: box.getAttribute("data-src"), title: box.getAttribute("data-title") || "Map", loading: "lazy", referrerpolicy: "strict-origin-when-cross-origin", allowfullscreen: "" });
           box.insertBefore(frame, box.firstChild);
         }
       } else {
