@@ -1,2 +1,17 @@
 http://www.yourlondonstay.co.uk/*  https://yourlondonstay.com/:splat 301!
 https://www.yourlondonstay.co.uk/* https://yourlondonstay.com/:splat 301!
+
+# Common addresses for the legal pages
+/privacy-policy   /privacy/   301
+/privacy.html     /privacy/   301
+/terms.html       /terms/     301
+
+# Source code and working files are not web pages: never serve them
+/netlify/*            /404.html  404!
+/scripts/*            /404.html  404!
+/README.md            /404.html  404!
+/3d-tour/README.md    /404.html  404!
+/package.json         /404.html  404!
+/package-lock.json    /404.html  404!
+/.gitignore           /404.html  404!
+/data/instagram-review-posts.json  /404.html  404!

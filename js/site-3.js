@@ -7,6 +7,7 @@
     weekday:125, weekend:152, weekendNights:[5,6],      // Fri & Sat nights
     guestExtra:{3:38,4:53},                             // added per night for the 3rd and 4th guest
     discounts:[[28,0.28],[7,0.07]],                     // [min nights, discount]
+    maxNights:90,                                        // longer stays only by separate agreement (keep in sync with netlify/lib/pricing.mjs)
     airbnb:"https://www.airbnb.co.uk/rooms/1245107111113572905",
     whatsapp:"447848108122",
     formEndpoint:"/"
@@ -123,7 +124,7 @@
   $("calMonths").addEventListener("click",function(e){
     var b=e.target.closest(".day");if(!b||b.disabled)return;var t=+b.dataset.t,h=$("calHint");
     if(!cin||cout){if(!free(t))return;cin=t;cout=null;h.textContent="Now select your check-out date.";if(window.ylsT)ylsT("cal_in",{in:key(t)});}
-    else if(t>cin&&t<=maxOut(cin)){var ms=dayO(cin).minStay||1;if(Math.round((t-cin)/DAY)<ms){h.textContent="The minimum stay from this check-in date is "+ms+" nights.";return;}cout=t;h.textContent="Your dates are set. Book now and pay securely, or message us on WhatsApp.";}
+    else if(t>cin&&t<=maxOut(cin)){var ms=dayO(cin).minStay||1;if(Math.round((t-cin)/DAY)<ms){h.textContent="The minimum stay from this check-in date is "+ms+" nights.";return;}if(Math.round((t-cin)/DAY)>CFG.maxNights){h.textContent="For stays of more than "+CFG.maxNights+" nights, please message us.";return;}cout=t;h.textContent="Your dates are set. Book now and pay securely, or message us on WhatsApp.";}
     else if(free(t)){cin=t;h.textContent="Check-in updated. Now select your check-out date.";if(window.ylsT)ylsT("cal_in",{in:key(t)});}
     else return;
     render();
@@ -167,7 +168,7 @@
       if(bad){$("fIn").setAttribute("aria-invalid","true");$("fOut").setAttribute("aria-invalid","true");err.textContent=bad;err.hidden=false;return;}
       $("fIn").setAttribute("aria-invalid","false");$("fOut").setAttribute("aria-invalid","false");
     }
-    if(!$("fOk").checked){err.textContent="Please tick the box so we can reply to you.";err.hidden=false;return;}
+    if(!$("fOk").checked){err.textContent="Please tick the box to confirm you have read the Privacy Notice.";err.hidden=false;$("fOk").focus();return;}
     if($("fHp").value)return;
     var data={name:$("fName").value.trim(),email:$("fEmail").value.trim(),phone:$("fPhone").value.trim(),check_in:$("fIn").value,check_out:$("fOut").value,guests:$("fGuests").value,message:$("fMsg").value.trim(),_subject:"Website enquiry: "+$("fName").value.trim()+($("fIn").value?" ("+$("fIn").value+" to "+$("fOut").value+")":""),_template:"table",_captcha:"false",_replyto:$("fEmail").value.trim()};
     var btn=$("fSend"),st=$("fStatus");btn.disabled=true;btn.textContent="Sending…";st.innerHTML="";
@@ -175,7 +176,7 @@
     var timer=new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"));},12000);});
     Promise.race([fetch(CFG.formEndpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(Object.assign({"form-name":"contact"},data)).toString()}),timer])
     .then(function(r){if(!r.ok)throw new Error("http "+r.status);})
-    .then(function(){if(window.ylsT)ylsT("form_ok",{dates:data.check_in?1:0});if($("fOffer").checked)fetch("/api/lead",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:data.email,name:data.name,sid:window.ylsSid||"",consent:true})}).catch(function(){});var d=document.createElement("div");d.className="status status--ok";d.textContent="Thank you, "+data.name.split(" ")[0]+". Your message is on its way to Darko, who usually replies within the hour.";st.appendChild(d);f.reset();})
+    .then(function(){if(window.ylsT)ylsT("form_ok",{dates:data.check_in?1:0});if($("fOffer").checked)fetch("/api/lead",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:data.email,name:data.name,consent:true})}).catch(function(){});var d=document.createElement("div");d.className="status status--ok";d.textContent="Thank you, "+data.name.split(" ")[0]+". Your message is on its way to Darko, who usually replies within the hour.";st.appendChild(d);f.reset();})
     .catch(function(){
       if(window.ylsT)ylsT("form_err",{msg:"contact form failed"});
       var d=document.createElement("div");d.className="status status--warn";

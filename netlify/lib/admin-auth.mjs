@@ -53,7 +53,7 @@ export async function rateLimited(ip, failed) {
   const s = getStore("admin"), k = `fail/${String(ip || "x").replace(/[^0-9a-f.:]/gi, "")}`;
   const r = (await s.get(k, { type: "json" }).catch(() => null)) || { n: 0, until: 0 };
   if (Date.now() < r.until) return true;
-  if (failed === true) { r.n++; if (r.n >= 5) { r.n = 0; r.until = Date.now() + 15 * 60e3; } await s.setJSON(k, r); }
+  if (failed === true) { r.n++; r.at = Date.now(); if (r.n >= 5) { r.n = 0; r.until = Date.now() + 15 * 60e3; } await s.setJSON(k, r); }
   if (failed === false && r.n) await s.delete(k);
   return false;
 }

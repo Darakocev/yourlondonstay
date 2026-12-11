@@ -12,7 +12,7 @@ const html = (name, code, until, unsub) => `<div style="font-family:Georgia,seri
 <p>The code is valid for <b>24 hours</b>, until ${until}, for one booking.</p>
 <p><a href="https://yourlondonstay.com/?promo=${code}#book" style="display:inline-block;background:#1f5f5b;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none">Check dates &amp; book</a></p>
 <p>Darko<br>Your London Stay · WhatsApp +44 7848 108122</p>
-<p style="font-size:12px;color:#888">You get this one-time email because you asked for an offer on yourlondonstay.com. <a href="${unsub}">Unsubscribe</a></p></div>`;
+<p style="font-size:12px;color:#666">You get this one-time email because you ticked the box for a 5% code on yourlondonstay.com. <a href="${unsub}">Unsubscribe</a> · <a href="https://yourlondonstay.com/privacy/">Privacy Notice</a><br>Your London Stay is a trading name of Darko Kotsev, a sole trader, 43 Lampeter Square, London W6 8PS, United Kingdom.</p></div>`;
 
 export default async () => {
   const key = process.env.RESEND_API_KEY;
@@ -22,6 +22,9 @@ export default async () => {
   if (!blobs.length) return;
   const { blobs: bk } = await bookings.list();
   const booked = new Set((await Promise.all(bk.map((b) => bookings.get(b.key, { type: "json" })))).filter(Boolean).map((r) => String(r.guest_email || "").toLowerCase()));
+  // Guests who paid with crypto have booked too: no discount email for them.
+  const proofs = getStore("crypto-proofs"), { blobs: pf } = await proofs.list();
+  for (const b of pf) { const md = await proofs.getMetadata(b.key).catch(() => null); if (md?.metadata?.email) booked.add(String(md.metadata.email).toLowerCase()); }
   const now = Date.now();
   for (const { key: k } of blobs) {
     const l = await leads.get(k, { type: "json" });
@@ -29,7 +32,7 @@ export default async () => {
     if (!l || !l.consent || l.reminder_code || age < 3 * DAY || age > 10 * DAY || booked.has(l.email.toLowerCase())) continue;
     const code = "STAY5-" + randomBytes(3).toString("hex").toUpperCase();
     const exp = new Date(now + DAY);
-    await codes.setJSON(code, { percent: 5, email: l.email, sid: l.sid, created_at: new Date(now).toISOString(), expires_at: exp.toISOString(), used_at: null });
+    await codes.setJSON(code, { percent: 5, email: l.email, created_at: new Date(now).toISOString(), expires_at: exp.toISOString(), used_at: null });
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
       body: JSON.stringify({ from: process.env.MAIL_FROM || "Your London Stay <stay@yourlondonstay.com>", to: [l.email], reply_to: process.env.BOOKING_EMAIL || "4yourlondonstay@gmail.com",

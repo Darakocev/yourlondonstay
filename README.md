@@ -48,3 +48,21 @@ Sections: **Bookings** (Stripe bookings, confirmation-email and special-request 
 | `netlify/functions/unsubscribe.mjs` | Unsubscribe link in the email |
 
 Netlify environment variables for the reminder email: `RESEND_API_KEY` (free plan at resend.com, verify the yourlondonstay.com domain) and `MAIL_FROM` (e.g. `Your London Stay <stay@yourlondonstay.com>`). Without them no email is sent.
+
+## Legal pages, privacy and accessibility (December 2026)
+| What | Where |
+|---|---|
+| Booking Terms & House Rules | `terms/index.html` |
+| Cancellation & Refund Policy | `cancellation-policy/index.html` |
+| Privacy Notice | `privacy/index.html` |
+| Cookie Policy | `cookies/index.html` |
+| Accessibility Statement | `accessibility/index.html` |
+| Not-found page | `404.html` |
+
+- The pages are plain HTML: edit the text directly and change the "Last updated" date at the top.
+- If you change the Booking Terms, also change `TERMS` in `js/site-6.js` to the new version date. Guests must tick the terms box before paying, and the version is saved with each card (Stripe metadata) and crypto booking.
+- Privacy choices: `js/consent.js` and `css/consent.css` (banner, Privacy settings, Google Maps only after consent). Website statistics (`js/site-2.js`) run without cookies under the PECR statistics exemption and stop as soon as a visitor objects or sends Global Privacy Control.
+- `netlify/functions/retention.mjs` runs every day and deletes data when the periods in the Privacy Notice end. Change both together.
+- Guest reviews from the website go to `/api/reviews` as "pending". Publish them in **/admin → Reviews** after checking the booking reference. Publish every genuine review, good or bad.
+- Airbnb reviews: add every new review to `data/airbnb-reviews.json`, then run `python3 scripts/update_reviews.py`.
+- Accessibility target: WCAG 2.2 AA. Check with axe-core or Lighthouse after design changes.

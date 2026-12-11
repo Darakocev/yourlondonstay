@@ -29,14 +29,16 @@ export function summarise(events) {
     }
     s.end = ev.t;
     s.ev.add(ev.e);
+    if (ev.dc === 1) s.dc = true;
     const d = ev.d || {};
     if (ev.e === "pv") { s.src = d.src || (ev.ig ? "instagram" : "(direct)"); s.land = d.path; s.lang = d.lang; }
     if (ev.e === "sec") s.secs.add(d.id);
     if (ev.e === "scroll") s.scroll = Math.max(s.scroll, +d.p || 0);
     if (ev.e === "clk") s.clicks.push(d.l);
     if (ev.e === "leave") s.engaged = Math.max(s.engaged, +d.s || 0);
-    if (ev.e === "quote" || ev.e === "cal_out") s.quote = { in: d.in, out: d.out, n: d.n, g: d.g, tot: +d.tot || 0 };
-    if (ev.e === "cal_in" && d.in) s.months.add(String(d.in).slice(0, 7));
+    // Exact dates and totals only come from visitors who opted in to visit details; others send the month only.
+    if (ev.e === "quote" || ev.e === "cal_out") s.quote = { in: d.in, out: d.out, m: d.m || (d.in ? String(d.in).slice(0, 7) : undefined), n: d.n, g: d.g, tot: +d.tot || 0 };
+    if (ev.e === "cal_in" && (d.in || d.m)) s.months.add(String(d.in || d.m).slice(0, 7));
     if (ev.e === "cal_nav" && d.m) s.months.add(d.m);
     if (ev.e === "pay_err" || ev.e === "form_err") s.errors.push(d.msg || ev.e);
   }
@@ -86,7 +88,7 @@ export function summarise(events) {
       if (s.quote && r !== "lead_whatsapp_form") lostValue += s.quote.tot;
     }
     s.errors.forEach((m) => errors.push({ t: s.end, c: s.c, msg: m }));
-    recent.push({ t: s.start, country: s.cn || s.c, city: s.city, dev: s.dev, src: s.src, secs: Math.round(s.engaged), scroll: s.scroll, quote: s.quote, outcome: booked ? "BOOKED" : REASONS[r], clicks: s.clicks.slice(0, 8) });
+    if (s.dc) recent.push({ t: s.start, country: s.cn || s.c, city: s.city, dev: s.dev, src: s.src, secs: Math.round(s.engaged), scroll: s.scroll, quote: s.quote, outcome: booked ? "BOOKED" : REASONS[r], clicks: s.clicks.slice(0, 8) });
   }
 
   const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);

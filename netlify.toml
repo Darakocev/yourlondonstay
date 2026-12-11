@@ -5,13 +5,3 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
-
-[[redirects]]
-  from = "/api/reviews"
-  to = "/.netlify/functions/reviews"
-  status = 200
-
-[[redirects]]
-  from = "/api/moderate"
-  to = "/.netlify/functions/moderate"
-  status = 200

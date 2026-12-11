@@ -14,13 +14,12 @@ export default async (req, ctx) => {
   const b = await req.json().catch(() => ({}));
   const email = String(b.email || "").trim().slice(0, 120);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || b.consent !== true) return json({ ok: false }, 400);
-  const sid = String(b.sid || "").replace(/[^a-z0-9]/gi, "").slice(0, 16);
   const store = getStore("leads"), k = `email/${emailKey(email)}`;
   const cur = await store.get(k, { type: "json" }).catch(() => null);
   if (cur && cur.reminder_code) return json({ ok: true }); // one offer per person
-  const rec = { email, name: String(b.name || "").slice(0, 80), sid, consent: true, at: cur?.at || new Date().toISOString() };
+  // Not linked to website statistics. Deleted after 12 months by retention.mjs (Privacy Notice).
+  const rec = { email, name: String(b.name || "").slice(0, 80), consent: true, consent_text: "email me a one-time 5% discount code", at: cur?.at || new Date().toISOString() };
   await store.setJSON(k, rec);
-  if (sid) await store.setJSON(`sid/${sid}`, { key: k, consent: true });
   return json({ ok: true });
 };
 export const config = { path: "/api/lead" };
