@@ -270,6 +270,7 @@ def build():
         s = s.replace('<html lang="en">', f'<html lang="{hl}" dir="{d}" data-page-lang="{code}">', 1)
         s = s.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}/{code}/">', 1)
         s = s.replace(f'<meta property="og:url" content="{SITE}/">', f'<meta property="og:url" content="{SITE}/{code}/"><meta property="og:locale" content="{ogl}">', 1)
+        s = s.replace('<script src="/js/ui-i18n.js"></script>', '<script src="/js/ui-i18n.js"></script><script src="/js/dom-i18n.js" defer></script>', 1)
         os.makedirs(os.path.join(ROOT, code), exist_ok=True)
         open(os.path.join(ROOT, code, "index.html"), "w", encoding="utf-8").write(s)
         urls.append(f"{SITE}/{code}/")
@@ -281,5 +282,11 @@ def build():
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
 
 
+def build_all():
+    build()
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "js_i18n.py")], check=True)
+
+
 if __name__ == "__main__":
-    {"extract": extract, "build": build}[sys.argv[1]]()
+    {"extract": extract, "build": build_all}[sys.argv[1]]()

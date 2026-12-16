@@ -24,12 +24,12 @@ pBtn.addEventListener("click",applyPromo);
 pIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();applyPromo();}});
 if(q==="success"){
   const esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
-  const fd=function(k){const t=Date.parse(k+"T00:00:00Z");return isNaN(t)?k:new Date(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});};
+  const fd=function(k){const t=Date.parse(k+"T00:00:00Z");return isNaN(t)?k:new Date(t).toLocaleDateString(window.__locale||"en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});};
   const copy=document.getElementById("heroCopy"),card=document.getElementById("heroCard");
   const lead="Your booking request and card hold are confirmed. Check your email; we'll confirm your dates shortly.";
   const paint=function(b){
     const name=b&&b.first_name?", "+esc(b.first_name):"";
-    copy.innerHTML='<p class="eyebrow">Booking received'+(b&&b.ref?" · "+esc(b.ref):"")+'</p><h1 id="cfH" tabindex="-1">Thank you'+name+'<em>!</em></h1><p>'+lead+'</p><div class="btn-row"><a class="btn btn--light" href="https://wa.me/447848108122" target="_blank" rel="noopener">WhatsApp Darko</a><a class="btn btn--ghost" href="/">Back to the website</a></div>';
+    copy.innerHTML='<p class="eyebrow">Booking received'+(b&&b.ref?" · "+esc(b.ref):"")+'</p><h1 id="cfH" tabindex="-1">Thank you'+name+'<em>!</em></h1><p>'+lead+'</p><div class="btn-row"><a class="btn btn--light" href="https://wa.me/447848108122" target="_blank" rel="noopener">WhatsApp Darko</a><a class="btn btn--ghost" href="'+((document.documentElement.getAttribute("data-page-lang")&&"/"+document.documentElement.getAttribute("data-page-lang")+"/")||"/")+'">Back to the website</a></div>';
     if(b&&b.ok){card.setAttribute("aria-label","Your booking");
       card.innerHTML='<div class="card-q__price"><b>'+esc(b.amount)+'</b><span>held on your card</span></div><dl class="cf-dl"><dt>Reference</dt><dd>'+esc(b.ref)+'</dd><dt>Check-in</dt><dd>'+esc(fd(b.check_in))+'</dd><dt>Check-out</dt><dd>'+esc(fd(b.check_out))+'</dd><dt>Guests</dt><dd>'+esc(b.guests)+' · '+esc(b.nights)+(b.nights=="1"?" night":" nights")+'</dd>'+(b.code?'<dt>Code</dt><dd>'+esc(b.code)+'</dd>':'')+'</dl><p class="cf-next">Your card is only held. We confirm your dates by email or WhatsApp, usually within the hour, and only then take the payment. If we can\'t confirm, the hold is released.'+(b.email?' Confirmation sent to '+esc(b.email)+' (check spam).':'')+'</p>';}
   };
@@ -69,7 +69,7 @@ function cxErr(t){const m=cxE("cxMsg");m.hidden=!t;m.textContent=t||"";}
 async function openCx(){
   const L=window.ylsQuote&&window.ylsQuote();if(!L)return;
   cxLast=document.activeElement;cxQ=L;cx.hidden=false;document.body.style.overflow="hidden";cxE("cxH").focus();
-  cxE("cxSum").textContent=new Date(L.cin).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})+" to "+new Date(L.cout).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})+" · "+L.n+(L.n>1?" nights":" night")+" · "+L.g+(L.g>1?" guests":" guest");
+  cxE("cxSum").textContent=new Date(L.cin).toLocaleDateString(window.__locale||"en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})+" to "+new Date(L.cout).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})+" · "+L.n+(L.n>1?" nights":" night")+" · "+L.g+(L.g>1?" guests":" guest");
   cxE("cxCard").hidden=!stripeOn;cxE("cxCardGbp").textContent="£"+(Math.round(L.tot*100)/100).toFixed(2);
   cxE("cxCH").textContent="Pay with crypto and save "+cxCfg.discount+"%";cxE("cxCoin").textContent=cxCfg.coin;cxE("cxNet").textContent=cxCfg.network;cxE("cxAddr").textContent=cxCfg.address;
   cxE("cxGbp").textContent="…";cxE("cxFull").textContent="";cxE("cxAmt").textContent="Calculating your crypto price…";cxErr("");

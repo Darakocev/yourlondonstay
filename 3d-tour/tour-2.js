@@ -143,6 +143,19 @@ const ROUTES = {
     s:["b-street","b-garages","b-arch","b-undercroft","b-entrance","b-lobby","f4-lifts","f4-walkway","f4-door","f4-door-open",...INSIDE]},
   inside:{n:"Inside the flat", lobby:null, s:INSIDE}
 };
+/* ---------- translations (3d-tour/i18n/<lang>.js, built by scripts/js_i18n.py) ---------- */
+const LANG=window.TOUR_LANG||"", TT=window.TOUR_T||{}, tr=x=>TT[x]||x;
+if(LANG){
+  S.forEach(r=>{r.t=tr(r.t);r.d=tr(r.d);r.n=tr(r.n);(r.go||[]).forEach(g=>g.l=tr(g.l));(r.info||[]).forEach(h=>{h.l=tr(h.l);h.d=tr(h.d);});});
+  Object.values(ROUTES).forEach(o=>o.n=tr(o.n));
+  const H=document.documentElement; H.lang=LANG==="zh"?"zh-CN":LANG; if(LANG==="ar")H.dir="rtl";
+  document.title=tr(document.title);
+  document.querySelectorAll("h1,.sub,.hint,.nx b,#prev,#next,.cta b,.cta a").forEach(e=>e.textContent=tr(e.textContent));
+  const c=document.querySelector(".cta div"); if(c&&c.lastChild&&c.lastChild.nodeType===3)c.lastChild.nodeValue=" "+tr(c.lastChild.nodeValue.trim());
+  const a=document.querySelector(".cta a"); if(a)a.href="/"+LANG+"/#book";
+  document.querySelectorAll("[aria-label]").forEach(e=>e.setAttribute("aria-label",tr(e.getAttribute("aria-label"))));
+}
+const stepTxt=(n,i,t)=>tr("{r} · step {i} of {n}").replace("{r}",n).replace("{i}",i).replace("{n}",t);
 /* ============================================== */
 const $=id=>document.getElementById(id), byId={};
 S.forEach(r=>byId[r.id]=r);
@@ -164,7 +177,7 @@ const yaw=(r,x)=>(x-.5)*fov(r).h, pitch=(r,y)=>(.5-y)*fov(r).v;
 const target=g=>g.to==="@lobby"?R.lobby:g.to;
 
 function tip(div,a){ div.classList.add("hs",a.k); div.innerHTML=`<span class="b"><span class="r">${a.k==="info"?"+":"➜"}</span><span class="l"></span></span>`;
-  div.querySelector(".l").textContent=a.l; div.setAttribute("role","button"); div.setAttribute("aria-label",(a.k==="info"?"Photos: ":"Walk to ")+a.l); }
+  div.querySelector(".l").textContent=a.l; div.setAttribute("role","button"); div.setAttribute("aria-label",tr(a.k==="info"?"Photos: ":"Walk to ")+a.l); }
 
 function build(){
   const scenes={};
@@ -182,13 +195,13 @@ function build(){
   });
   const start=(location.hash.match(/^#([\w-]+)/)||[])[1];
   const v=pannellum.viewer("pano",{default:{firstScene:R.s.includes(start)?start:R.s[0],autoLoad:true,sceneFadeDuration:900,showControls:true,
-    showFullscreenCtrl:true,compass:false,mouseZoom:"fullscreenonly"},scenes});
+    showFullscreenCtrl:true,compass:false,mouseZoom:"fullscreenonly",strings:{loadingLabel:tr("Loading...")}},scenes});
   v.on("scenechange",show); show(v.getScene()); window.tour=v;
   v.on("mousedown",()=>$("hint").style.opacity=0); v.on("touchstart",()=>$("hint").style.opacity=0);
 }
 function show(id){
   const r=byId[id], i=R.s.indexOf(id);
-  $("cs").textContent=`${R.n} · step ${i+1} of ${R.s.length}`;
+  $("cs").textContent=stepTxt(R.n,i+1,R.s.length);
   $("ct").textContent=r.t; $("cd").textContent=r.d; $("cn").textContent=r.n;
   $("prev").disabled=i<=0; $("next").disabled=i>=R.s.length-1;
   [...$("strip").children].forEach(b=>{const on=b.dataset.id===id; b.classList.toggle("on",on); b.setAttribute("aria-current",on?"true":"false"); if(on){const st=b.parentElement;const l=b.offsetLeft-st.offsetLeft,rr=l+b.offsetWidth;if(l<st.scrollLeft)st.scrollLeft=l;else if(rr>st.scrollLeft+st.clientWidth)st.scrollLeft=rr-st.clientWidth;}});
@@ -199,7 +212,7 @@ $("prev").onclick=()=>step(-1); $("next").onclick=()=>step(1);
 $("cx").onclick=()=>$("card").classList.toggle("min");
 LIST.forEach((r,i)=>{const b=document.createElement("button"); b.dataset.id=r.id; b.textContent=`${i+1}. ${r.t}`; b.onclick=()=>window.tour.loadScene(r.id); $("strip").appendChild(b);});
 /* route tabs (standalone page) */
-Object.entries(ROUTES).forEach(([k,o])=>{const a=document.createElement("a"); a.href="?route="+k; a.textContent=o.n; if(k===RK){a.className="on";a.setAttribute("aria-current","page");} $("tabs").appendChild(a);});
+Object.entries(ROUTES).forEach(([k,o])=>{const a=document.createElement("a"); a.href="?route="+k+(LANG?"&lang="+LANG:""); a.textContent=o.n; if(k===RK){a.className="on";a.setAttribute("aria-current","page");} $("tabs").appendChild(a);});
 
 /* lightbox */
 let set=null,ix=0;
