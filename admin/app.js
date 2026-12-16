@@ -83,7 +83,7 @@ async function Dashboard() {
   const revenue = active.filter(b => String(b.check_in).startsWith(m)).reduce((s, b) => s + money(b.amount_paid), 0);
   const todo = bk.filter(needsWork);
   view.innerHTML = `
-  <div class="top"><div><h1>Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, Darko</h1><div class="sub">43 Lampeter Square · Hammersmith W6</div></div></div>
+  <div class="top"><div><h1>Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, Darko</h1><div class="sub">YourLondonStay · Hammersmith W6</div></div></div>
   <div class="grid k4">
     <div class="card kpi"><div class="l"><span class="live-dot"></span>Live on site</div><div class="v">${an.live.length}</div><div class="d">last 5 minutes</div></div>
     <div class="card kpi"><div class="l">Visits (7 days)</div><div class="v">${an.week}</div><div class="d">${an.today} in last 24h</div></div>

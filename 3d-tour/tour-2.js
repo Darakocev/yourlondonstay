@@ -11,7 +11,7 @@
 const P = "img/route/", PH = "img/route/ph/", I = "img/";
 const S = [
  /* ---- Hammersmith side ---- */
- {id:"h-street", t:"Lampeter Square – Hammersmith side", look:.6,
+ {id:"h-street", t:"YourLondonStay – Hammersmith side", look:.6,
   d:"Coming on foot from Hammersmith station you arrive in this brick-paved square. The tall yellow-brick block ahead is our building.",
   n:"Walk towards the tall block and follow the road along its side.",
   go:[{x:.62,y:.52,to:"h-road",l:"Walk to the tall block"}]},
@@ -39,11 +39,11 @@ const S = [
   info:[{x:.68,y:.66,l:"Press 4",d:"In the lift, press 4.",p:[PH+"ph-lifts.jpg",PH+"ph-lift-4.jpg"]}]},
 
  /* ---- Barons Court side (front, taxi drop-off) ---- */
- {id:"b-street", t:"Lampeter Square – Barons Court side", look:.72,
-  d:"Arriving from Barons Court station, or by taxi, you reach this corner with the Lampeter Square sign. The estate starts behind the sign.",
+ {id:"b-street", t:"YourLondonStay – Barons Court side", look:.72,
+  d:"Arriving from Barons Court station, or by taxi, you reach this corner with the estate name sign. The estate starts behind the sign.",
   n:"Walk into the estate along the road on the right, past the “Home Zone” marking.",
-  go:[{x:.76,y:.56,to:"b-garages",l:"Into Lampeter Square"}],
-  info:[{x:.03,y:.35,l:"Estate sign",d:"Look for the Lampeter Square sign on the corner.",p:[]}]},
+  go:[{x:.76,y:.56,to:"b-garages",l:"Into the estate"}],
+  info:[{x:.03,y:.35,l:"Estate sign",d:"Look for the estate name sign on the corner.",p:[]}]},
  {id:"b-garages", t:"Road with garages", look:.53,
   d:"The road runs along a row of garages under the building.",
   n:"Keep straight on and look for the archway under the building.",
