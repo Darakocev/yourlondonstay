@@ -48,3 +48,13 @@ Sections: **Bookings** (Stripe bookings, confirmation-email and special-request 
 | `netlify/functions/unsubscribe.mjs` | Unsubscribe link in the email |
 
 Netlify environment variables for the reminder email: `RESEND_API_KEY` (free plan at resend.com, verify the yourlondonstay.com domain) and `MAIL_FROM` (e.g. `Your London Stay <stay@yourlondonstay.com>`). Without them no email is sent.
+
+## Automatic guest welcome email
+Right after a booking (card or crypto) the guest gets an email from 4yourlondonstay@gmail.com with the booking reference,
+dates, the full address and two PDFs attached (Welcome Pack, How to get here). The address and the PDFs are never stored in
+this public repository. Setup:
+1. Google account 4yourlondonstay@gmail.com → Security → 2-Step Verification ON → App passwords → create one.
+2. Netlify → Environment variables: `GMAIL_APP_PASSWORD` = that app password, `GUEST_ADDRESS` = full street address → redeploy.
+3. /admin → Guest emails → upload the two PDFs.
+4. /admin → Guest emails → "Send a test email".
+Without `GMAIL_APP_PASSWORD` nothing changes: guests get the short FormSubmit confirmation as before.

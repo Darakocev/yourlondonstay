@@ -70,7 +70,7 @@ function route() {
   clearInterval(timer);
   const v = (location.hash || '#dashboard').slice(1);
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.v === v));
-  ({ dashboard: Dashboard, bookings: Bookings, prices: Prices, analytics: Analytics }[v] || Dashboard)().catch(e => { view.innerHTML = `<div class="card">${esc(e.message)}</div>`; });
+  ({ dashboard: Dashboard, bookings: Bookings, prices: Prices, analytics: Analytics, guestmail: GuestMail }[v] || Dashboard)().catch(e => { view.innerHTML = `<div class="card">${esc(e.message)}</div>`; });
 }
 
 // ================= Dashboard =================
@@ -241,3 +241,33 @@ async function openVisitor(sid) {
   catch { DEMO = true; $('#demoNote').classList.remove('hidden'); }
   tok.get() ? showApp() : showLogin();
 })();
+
+// ================= Guest emails (automatic welcome email + attached PDFs) =================
+async function GuestMail() {
+  view.innerHTML = '<div class="sub">Loading…</div>';
+  if (DEMO) { view.innerHTML = '<div class="card">Not available in preview mode.</div>'; return; }
+  const d = await api('/docs');
+  const kb = n => (n / 1048576).toFixed(1) + ' MB';
+  view.innerHTML = `
+  <div class="top"><div><h1>Guest emails</h1><div class="sub">Right after every booking the guest automatically gets an email with the booking reference and these PDFs attached.</div></div></div>
+  <div class="card"><h3>Sending account</h3>
+    <p>${d.gmail ? `<span class="pill confirmed">Active</span> Sent from <b>${esc(d.from)}</b>.` : `<span class="pill pending">Not active yet</span> Add <b>GMAIL_APP_PASSWORD</b> in Netlify → Environment variables, then redeploy. Until then guests get the short confirmation only.`}</p>
+    <button class="btn" id="gmTest" ${d.gmail ? '' : 'disabled'}>Send a test email to ${esc(d.from)}</button> <span id="gmMsg" class="sub"></span></div>
+  ${d.docs.map(x => `<div class="card" style="margin-top:16px"><h3>${esc(x.label)}</h3>
+    <p class="sub">${x.uploaded ? `Uploaded ${fmtT(x.uploaded.at)} · ${esc(x.uploaded.file || '')} · ${kb(x.uploaded.size)}` : 'Not uploaded yet'} · guests see it as <b>${esc(x.name)}</b></p>
+    <input type="file" accept="application/pdf" data-key="${esc(x.key)}"> <span class="sub" data-msg="${esc(x.key)}"></span></div>`).join('')}`;
+  view.querySelectorAll('input[type=file]').forEach(inp => inp.onchange = async () => {
+    const f = inp.files[0], msg = view.querySelector(`[data-msg="${inp.dataset.key}"]`); if (!f) return;
+    msg.textContent = 'Uploading…';
+    try {
+      const r = await fetch('/api/admin/docs?key=' + encodeURIComponent(inp.dataset.key) + '&name=' + encodeURIComponent(f.name), { method: 'PUT', headers: { Authorization: 'Bearer ' + tok.get(), 'Content-Type': 'application/pdf' }, body: f });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Upload failed');
+      GuestMail();
+    } catch (e) { msg.textContent = e.message; }
+  });
+  const t = $('#gmTest'); if (t) t.onclick = async () => {
+    t.disabled = true; $('#gmMsg').textContent = 'Sending…';
+    try { const r = await api('/docs/test', { method: 'POST' }); $('#gmMsg').textContent = r.missing && r.missing.length ? 'Sent, but some PDFs are missing.' : 'Sent. Check the inbox.'; }
+    catch (e) { $('#gmMsg').textContent = e.message; } finally { t.disabled = false; }
+  };
+}

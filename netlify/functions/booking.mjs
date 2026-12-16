@@ -4,6 +4,7 @@
 //  - emails the owner the booking details and emails the guest a confirmation (FormSubmit autoresponse).
 // Returns a short summary so the website can show the confirmation screen.
 import { getStore } from "@netlify/blobs";
+import { sendGuestWelcome } from "../lib/guest-mail.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const DAY = 864e5;
@@ -21,7 +22,7 @@ const summary = (r) => ({
   email: r.guest_email || "",
 });
 
-export default async (req) => {
+export default async (req, ctx) => {
   const id = new URL(req.url).searchParams.get("session_id") || "";
   if (!/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(id)) return json({ ok: false }, 400);
   const secret = (process.env.STRIPE_SECRET_KEY || "").replace(/\s+/g, "");
@@ -64,6 +65,13 @@ export default async (req) => {
     if (c && !c.used_at) await codes.setJSON(rec.discount_code, { ...c, used_at: new Date().toISOString(), booking: rec.reference });
   }
 
+  // Automatic welcome email from the YourLondonStay Gmail with the Welcome Pack and "How to get here" attached.
+  const autoMail = !!(process.env.GMAIL_APP_PASSWORD && rec.guest_email);
+  if (autoMail) {
+    const p = sendGuestWelcome(rec, "card").catch((e) => console.error("guest-mail", e));
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(p); else await p;
+  }
+
   const origin = new URL(req.url).origin;
   const f = await fetch(`${origin}/`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ "form-name": "booking", ...rec }).toString() }).catch((e) => ({ ok: false, status: String(e) }));
   if (!f.ok) console.error("Booking form submission failed", f.status);
@@ -86,7 +94,7 @@ export default async (req) => {
       _subject: `New booking ${rec.reference} · ${rec.check_in} to ${rec.check_out} · ${rec.amount_paid}${rec.discount_code ? " · code " + rec.discount_code : ""}`,
       _template: "table",
       _captcha: "false",
-      ...(rec.guest_email ? { email: rec.guest_email, _replyto: rec.guest_email, _autoresponse: guestText } : {}),
+      ...(rec.guest_email ? { email: rec.guest_email, _replyto: rec.guest_email, ...(autoMail ? {} : { _autoresponse: guestText }) } : {}),
       ...rec,
     },
   };

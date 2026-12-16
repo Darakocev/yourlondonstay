@@ -8,6 +8,7 @@
 //   CRYPTO_NETWORK   e.g. TRC20 (Tron), ERC20 (Ethereum), BEP20, Bitcoin   (default BNB Smart Chain (BEP20))
 //   CRYPTO_DISCOUNT  percent off for crypto (default 10)
 //   CRYPTO_ENABLED   set to "false" to hide crypto without removing the address
+import { sendGuestWelcome } from "../lib/guest-mail.mjs";
 import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { throttled } from "../lib/throttle.mjs";
@@ -120,11 +121,16 @@ export default async (req, ctx) => {
     `Reference: ${ref}\nCheck-in: ${fmt(rec.check_in)} (from 12:00)\nCheck-out: ${fmt(rec.check_out)} (by 11:00)\nGuests: ${rec.guests}\nAmount: ${rec.amount_due}\nPaid in: ${c.coin} on ${c.network}\n\n` +
     `We now check the payment on the blockchain and confirm your dates by email or WhatsApp, usually within a few hours. If we can't confirm the dates, we refund the full amount to the wallet it came from.\n\n` +
     `Questions? Reply to this email, or WhatsApp +44 7848 108122.\n\nDarko\nYour London Stay · yourlondonstay.com`;
+  const autoMail = !!(process.env.GMAIL_APP_PASSWORD && email);
+  if (autoMail) {
+    const p = sendGuestWelcome(rec, "crypto").catch((e) => console.error("guest-mail", e));
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(p); else await p;
+  }
   const notify = {
     to: process.env.BOOKING_EMAIL || "4yourlondonstay@gmail.com",
     data: {
       _subject: `CRYPTO booking ${ref} · ${rec.check_in} to ${rec.check_out} · £${q.gbp.toFixed(2)}${q.code ? " · code " + q.code : ""} · VERIFY PAYMENT`,
-      _template: "table", _captcha: "false", email, _replyto: email, _autoresponse: guestText,
+      _template: "table", _captcha: "false", email, _replyto: email, ...(autoMail ? {} : { _autoresponse: guestText }),
       ...rec,
     },
   };

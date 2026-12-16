@@ -1,6 +1,7 @@
 // Admin API for yourlondonstay.com/admin — Bookings, Prices, Analytics.
 // Every route except /login needs "Authorization: Bearer <token>" from /login.
 import { getStore } from "@netlify/blobs";
+import { DOCS, docsStore, sendGuestWelcome } from "../lib/guest-mail.mjs";
 import { ADMIN_USER, checkPassword, issueToken, verify, rateLimited } from "../lib/admin-auth.mjs";
 
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -74,6 +75,33 @@ const routes = {
     if ("notes" in b) cur.notes = String(b.notes).slice(0, 1000);
     await meta.setJSON(b.id, cur);
     return json({ ok: true, ...cur });
+  },
+
+  // Guest documents (PDFs with the full address) attached to the automatic welcome email. Kept only in Blobs.
+  "GET /docs": async () => {
+    const st = docsStore();
+    const docs = await Promise.all(DOCS.map(async (d) => {
+      const m = await st.getMetadata(d.key).catch(() => null);
+      return { key: d.key, label: d.label, name: d.name, uploaded: m ? m.metadata : null };
+    }));
+    return json({ docs, gmail: !!process.env.GMAIL_APP_PASSWORD, from: process.env.GMAIL_USER || "4yourlondonstay@gmail.com" });
+  },
+  "PUT /docs": async (req) => {
+    const key = new URL(req.url).searchParams.get("key") || "";
+    if (!DOCS.some((d) => d.key === key)) return json({ error: "Unknown document" }, 400);
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength || buf.byteLength > 5.5e6) return json({ error: "The PDF must be between 1 byte and 5.5 MB" }, 400);
+    if (new TextDecoder().decode(new Uint8Array(buf.slice(0, 5))) !== "%PDF-") return json({ error: "This is not a PDF file" }, 400);
+    const name = (new URL(req.url).searchParams.get("name") || "").slice(0, 200);
+    await docsStore().set(key, buf, { metadata: { size: buf.byteLength, file: name, at: new Date().toISOString() } });
+    return json({ ok: true });
+  },
+  "POST /docs/test": async () => {
+    const to = process.env.GMAIL_USER || "4yourlondonstay@gmail.com";
+    const d = (n) => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);
+    const r = await sendGuestWelcome({ reference: "YLS-TEST" + Date.now().toString(36).slice(-4).toUpperCase(), guest_name: "Darko (test)", guest_email: to,
+      check_in: d(30), check_out: d(33), nights: "3", guests: "2", amount_paid: "£0.00 (test)" }, "card");
+    return json(r, r.sent ? 200 : 400);
   },
 
   "GET /live": async () => {
