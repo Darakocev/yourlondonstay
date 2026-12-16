@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .rv-h{font-family:var(--display,inherit);font-size:clamp(1.4rem,1.1rem + 1vw,1.9rem);margin:48px 0 20px;font-weight:500}
 .rvf{display:grid;gap:32px;margin-top:56px;padding:clamp(24px,3vw,44px);background:var(--surface);border:1px solid var(--line);border-radius:22px}
 @media(min-width:900px){.rvf{grid-template-columns:1fr 1.25fr;align-items:start}}
@@ -22,7 +22,7 @@
 .totop:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 @media(max-width:899px){.totop{bottom:calc(160px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.totop{transition:none}}
-</style><script src="js/handlers.js"></script>
+#rvMore.btn--ghost{border-color:var(--ink);color:var(--ink)}#rvMore.btn--ghost:hover{background:var(--ink);color:#fff}main>section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 900px}</style><script src="js/handlers.js" defer></script>
 <title>Short Let &amp; Long Stay Apartment in Hammersmith, London W6 | Your London Stay</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -50,7 +50,7 @@
 :root{
   --bg:#f7f4ef; --surface:#ffffff; --linen:#efe7dc; --ink:#161b27; --ink-2:#3a3f4b; --muted:#6b665f; --line:#e3dacd;
   --navy:#162033; --navy-2:#1f2b42; --on-navy:#f1ede6; --on-navy-muted:#b9b4ab;
-  --brass:#8c6b30; --brass-soft:#c9a466; --champagne:#d8c4a6;
+  --brass:#7f612c; --brass-soft:#c9a466; --champagne:#d8c4a6;
   --btn:#162033; --btn-fg:#ffffff; --btn-hover:#24324d;
   --free:#efe7dc; --taken:#f1eee9; --taken-ink:#b5aea4; --sel:#162033; --sel-fg:#ffffff; --range:#d8c4a6;
   --ok:#2f6b4f; --err:#a3362a;
@@ -276,14 +276,14 @@ p{margin:0;text-wrap:pretty}
 .journeys{list-style:none;margin:0;padding:0}
 .journeys li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.12)}
 .journeys b{font-weight:500}
-.journeys span{font-family:var(--display);font-size:1.2rem;color:#ead6ad;text-align:right}
+.journeys span{font-family:var(--display);font-size:1.2rem;color:var(--brass);text-align:right}
 .journeys em{grid-column:1/-1;font-style:normal;font-size:.85rem;color:var(--on-navy-muted)}
 .loc__img{margin:0;border-radius:var(--r-lg);overflow:hidden;aspect-ratio:4/5;position:relative}
 .loc__img img{width:100%;height:100%;object-fit:cover}
 .loc__img figcaption{position:absolute;left:16px;bottom:16px;right:16px;font-size:.85rem;color:#f1ede6;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .near{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px;margin-top:48px;padding-top:36px;border-top:1px solid rgba(255,255,255,.12)}
 @media (max-width:760px){.near{grid-template-columns:1fr}}
-.near b{display:block;font-family:var(--display);font-weight:400;font-size:1.2rem;color:#fff}
+.near b{display:block;font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--ink)}
 .near p{font-size:.92rem;color:var(--on-navy-muted)}
 
 /* reviews */
@@ -376,11 +376,11 @@ form{display:grid;gap:16px}
 .foot__cta p{font-family:var(--display);font-size:clamp(2.2rem,1.5rem + 3vw,4rem);color:var(--on-navy);line-height:1.05}
 .foot__grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px;padding-block:44px}
 @media (max-width:860px){.foot__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.foot h4{margin:0 0 14px;font:500 .7rem var(--body);letter-spacing:.22em;text-transform:uppercase;color:#8f8a82}
+.foot h3{margin:0 0 14px;font:500 .7rem var(--body);letter-spacing:.22em;text-transform:uppercase;color:#67625a}
 .foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .foot a{color:var(--on-navy);text-decoration:none}
 .foot a:hover{text-decoration:underline}
-.foot .logo{color:var(--on-navy)} .foot .logo svg{color:var(--on-navy)} .foot .logo i{color:#8f8a82}
+.foot .logo{color:var(--on-navy)} .foot .logo svg{color:var(--on-navy)} .foot .logo i{color:#67625a}
 .foot__base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:.82rem;border-top:1px solid rgba(255,255,255,.12);padding-top:22px}
 
 /* floating */
@@ -397,7 +397,7 @@ form{display:grid;gap:16px}
 .preview{background:var(--linen);color:var(--ink-2);font-size:.8rem;text-align:center;padding:8px 16px;border-bottom:1px solid var(--line)}
 
 /* 2026-11 refresh: light luxury palette, organic photo shapes, readable serif */
-:root{--bg:#fbf8f3;--surface:#ffffff;--linen:#f3ece2;--ink:#1d2433;--ink-2:#3d4352;--muted:#6e6a63;--navy:#f3ece2;--navy-2:#ece3d6;--on-navy:#1d2433;--on-navy-muted:#5d5a54;--btn:#1f3a5f;--btn-hover:#2b4c78;--brass:#b08a46;--r-lg:28px}
+:root{--bg:#fbf8f3;--surface:#ffffff;--linen:#f3ece2;--ink:#1d2433;--ink-2:#3d4352;--muted:#6e6a63;--navy:#f3ece2;--navy-2:#ece3d6;--on-navy:#1d2433;--on-navy-muted:#5d5a54;--btn:#1f3a5f;--btn-hover:#2b4c78;--brass:#7f612c;--r-lg:28px}
 body{font-weight:400}
 h1,h2,h3,.logo b{font-family:var(--display);font-weight:500;letter-spacing:0}
 .dark{background:var(--linen);color:var(--ink)}.dark .eyebrow{color:var(--brass)}
@@ -541,10 +541,10 @@ body.gal-open{overflow:hidden}
 </style>
 
 
-<script src="js/site-1.js"></script>
+<script src="js/site-1.js" defer></script>
 <header class="hdr" id="top">
   <div class="wrap hdr__in">
-    <a class="logo" href="#top" aria-label="Your London Stay, back to top">
+    <a class="logo" href="#top">
       <svg viewBox="0 0 40 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 47V20a16 16 0 0 1 32 0v27"/><path d="M9 20a11 11 0 0 1 22 0Z"/><path d="M20 9v11M12.2 12.2 20 20M27.8 12.2 20 20M9 20h22"/><path d="M9 47V25h22v22M20 25v22"/></g><circle cx="23.5" cy="37" r="1.4" fill="#b8924f"/></svg>
       <span><b>Your London Stay</b><i>Hammersmith · W6</i></span>
     </a>
@@ -569,8 +569,8 @@ body.gal-open{overflow:hidden}
 <main>
 <section class="hero" aria-label="Welcome">
   <picture>
-    <source media="(max-width:900px)" srcset="img/hero-m.webp">
-    <img src="img/hero.webp" alt="Living room with a corner sofa, full-length curtains and a gold pendant light" fetchpriority="high">
+    <source media="(max-width:900px)" srcset="img/hero-m-480.webp 480w, img/hero-m-800.webp 800w, img/hero-m.webp 1200w" sizes="100vw">
+    <img src="img/hero.webp" srcset="img/hero-800.webp 800w, img/hero.webp 1500w" sizes="100vw" alt="Living room with a corner sofa, full-length curtains and a gold pendant light" fetchpriority="high">
   </picture>
   <div class="wrap hero__in">
     <div id="heroCopy">
@@ -656,9 +656,9 @@ body.gal-open{overflow:hidden}
       </dl>
     </div>
     <div class="mosaic">
-      <figure class="m1"><img src="img/host.webp" alt="Living room with a corner sofa and an orange throw by the window" loading="lazy"></figure>
-      <figure class="m2"><img src="img/bedroom-detail.webp" alt="Double bed with an upholstered headboard beside the window" loading="lazy"></figure>
-      <figure class="m3"><img src="img/kitchen.webp" alt="Kitchen with dark cabinets and a light worktop" loading="lazy"></figure>
+      <figure class="m1"><img src="img/host.webp" srcset="img/host-480.webp 480w, img/host-800.webp 800w, img/host.webp 1200w" sizes="(max-width:700px) 46vw, 30vw" alt="Living room with a corner sofa and an orange throw by the window" loading="lazy"></figure>
+      <figure class="m2"><img src="img/bedroom-detail.webp" srcset="img/bedroom-detail-480.webp 480w, img/bedroom-detail-800.webp 800w, img/bedroom-detail.webp 1200w" sizes="(max-width:700px) 46vw, 30vw" alt="Double bed with an upholstered headboard beside the window" loading="lazy"></figure>
+      <figure class="m3"><img src="img/kitchen.webp" srcset="img/kitchen-480.webp 480w, img/kitchen-800.webp 800w, img/kitchen.webp 1200w" sizes="(max-width:700px) 46vw, 30vw" alt="Kitchen with dark cabinets and a light worktop" loading="lazy"></figure>
     </div>
   </div>
 </section>
@@ -666,10 +666,10 @@ body.gal-open{overflow:hidden}
 <section class="section" style="padding-top:0" aria-label="Room by room">
   <div class="wrap">
     <div class="rooms">
-      <article class="room"><figure><img src="img/hero-m.webp" alt="Living room with a wall-mounted TV and a corner sofa" loading="lazy"></figure><h3>Living room</h3><p>Corner sofa that opens into a bed, dining area and a 65" Samsung smart TV with Netflix.</p></article>
-      <article class="room"><figure><img src="img/bedroom.webp" alt="Bedroom with a double bed, window and mirrored wardrobe" loading="lazy"></figure><h3>Bedroom</h3><p>Comfortable double bed, fresh linen, blackout blinds, wardrobe and a desk by the window.</p></article>
-      <article class="room"><figure><img src="img/kitchen.webp" alt="Kitchen worktop with a sink and countertop appliances" loading="lazy" data-hide-fig></figure><h3>Kitchen</h3><p>Hob, oven, microwave, fridge-freezer and everything to cook, plus tea and coffee waiting.</p></article>
-      <article class="room"><figure><img src="img/bath-vanity.webp" alt="Bathroom with marble-effect tiles and round mirror" loading="lazy" data-hide-fig></figure><h3>Bathroom</h3><p>Walk-in rainfall shower, heated towel rail, hairdryer and quality toiletries.</p></article>
+      <article class="room"><figure><img src="img/hero-m.webp" srcset="img/hero-m-480.webp 480w, img/hero-m-800.webp 800w, img/hero-m.webp 1200w" sizes="(max-width:700px) 46vw, 30vw" alt="Living room with a wall-mounted TV and a corner sofa" loading="lazy"></figure><h3>Living room</h3><p>Corner sofa that opens into a bed, dining area and a 65" Samsung smart TV with Netflix.</p></article>
+      <article class="room"><figure><img src="img/bedroom.webp" srcset="img/bedroom-480.webp 480w, img/bedroom-800.webp 800w, img/bedroom.webp 1200w" sizes="(max-width:700px) 46vw, 30vw" alt="Bedroom with a double bed, window and mirrored wardrobe" loading="lazy"></figure><h3>Bedroom</h3><p>Comfortable double bed, fresh linen, blackout blinds, wardrobe and a desk by the window.</p></article>
+      <article class="room"><figure><img src="img/kitchen.webp" srcset="img/kitchen-480.webp 480w, img/kitchen-800.webp 800w, img/kitchen.webp 1200w" sizes="(max-width:700px) 46vw, 30vw" alt="Kitchen worktop with a sink and countertop appliances" loading="lazy" data-hide-fig></figure><h3>Kitchen</h3><p>Hob, oven, microwave, fridge-freezer and everything to cook, plus tea and coffee waiting.</p></article>
+      <article class="room"><figure><img src="img/bath-vanity.webp" srcset="img/bath-vanity-480.webp 480w, img/bath-vanity-800.webp 800w, img/bath-vanity.webp 1200w" sizes="(max-width:700px) 46vw, 30vw" alt="Bathroom with marble-effect tiles and round mirror" loading="lazy" data-hide-fig></figure><h3>Bathroom</h3><p>Walk-in rainfall shower, heated towel rail, hairdryer and quality toiletries.</p></article>
     </div>
   </div>
 </section>
@@ -682,11 +682,11 @@ body.gal-open{overflow:hidden}
       <button role="tab" aria-selected="false" data-route="barons"><b>Arriving from Barons Court</b><span>From Barons Court station or by taxi</span></button>
       <button role="tab" aria-selected="false" data-route="inside"><b>Inside the flat</b><span>Hall, living room, kitchen, bedroom, bathroom</span></button>
     </div>
-    <div class="tour-frame"><iframe id="tourFrame" src="/3d-tour/?route=hammersmith" title="360° arrival guide and tour of YourLondonStay" loading="lazy" allowfullscreen allow="fullscreen; gyroscope; accelerometer"></iframe></div>
+    <div class="tour-frame" id="tourBox" data-src="/3d-tour/?route=hammersmith"><button type="button" class="tour-start" id="tourStart"><img src="img/entrance-wide-800.webp" alt="" loading="lazy"><span>▶ Start the 3D tour</span></button></div>
     <p class="small muted" style="margin-top:10px"><a id="tourFull" href="/3d-tour/?route=hammersmith" target="_blank" rel="noopener">Open this tour full screen ↗</a></p>
   </div>
 </section>
-<style>.tour-frame{border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08)}.tour-frame iframe{display:block;width:100%;height:min(80vh,780px);min-height:520px;border:0}
+<style>.tour-frame{border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08)}.tour-frame iframe,.tour-start{display:block;width:100%;height:min(80vh,780px);min-height:520px;border:0}.tour-start{position:relative;padding:0;cursor:pointer;background:#1d2433}.tour-start img{width:100%;height:100%;object-fit:cover;opacity:.8}.tour-start span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#1d2433;font:600 1.05rem var(--body,inherit);padding:14px 24px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .tour-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .tour-tabs button{text-align:left;padding:14px 16px;border-radius:14px;border:2px solid transparent;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .tour-tabs button b{display:block;font-weight:600}.tour-tabs button span{display:block;font-size:.85rem;color:var(--muted);margin-top:2px}
@@ -836,9 +836,9 @@ body.gal-open{overflow:hidden}
           <li><b>King's Cross St Pancras (Eurostar)</b><span>Direct</span><em>Piccadilly line, no changes</em></li>
           <li><b>Tower of London</b><span>~30 min</span><em>District line to Tower Hill</em></li>
         </ul>
-        <p class="small muted" style="margin-top:14px">Approximate Tube times from Barons Court or Hammersmith. <a href="https://www.google.com/maps/search/?api=1&amp;query=Lampeter+Square+London+W6" target="_blank" rel="noopener" style="color:#ead6ad">Open the area in Google Maps</a></p>
+        <p class="small muted" style="margin-top:14px">Approximate Tube times from Barons Court or Hammersmith. <a href="https://www.google.com/maps/search/?api=1&amp;query=Lampeter+Square+London+W6" target="_blank" rel="noopener" style="color:var(--brass)">Open the area in Google Maps</a></p>
       </div>
-      <figure class="loc__img"><img src="img/entrance-wide.webp" alt="Private front door on the fourth floor with keypad lockbox and open views over West London" loading="lazy"><figcaption>Your private front door on the 4th floor, with self check-in and open views over West London.</figcaption></figure>
+      <figure class="loc__img"><img src="img/entrance-wide.webp" srcset="img/entrance-wide-480.webp 480w, img/entrance-wide-800.webp 800w, img/entrance-wide.webp 1200w" sizes="(max-width:700px) 46vw, 30vw" alt="Private front door on the fourth floor with keypad lockbox and open views over West London" loading="lazy"><figcaption>Your private front door on the 4th floor, with self check-in and open views over West London.</figcaption></figure>
     </div>
     <div class="map"><iframe title="Map: YourLondonStay, Hammersmith, London W6" src="https://www.google.com/maps?q=Lampeter+Square,+London+W6+8PS&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><a class="btn btn--primary map__btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=Lampeter+Square,+London+W6+8PS" target="_blank" rel="noopener">Get directions</a></div>
     <div class="near">
@@ -854,7 +854,7 @@ body.gal-open{overflow:hidden}
 
 <section class="section" style="background:var(--surface)" aria-labelledby="hostH">
   <div class="wrap host">
-    <figure><img src="img/host.webp" alt="The living room, prepared for guests" loading="lazy"></figure>
+    <figure><img src="img/host.webp" srcset="img/host-480.webp 480w, img/host-800.webp 800w, img/host.webp 1200w" sizes="(max-width:700px) 46vw, 30vw" alt="The living room, prepared for guests" loading="lazy"></figure>
     <div class="host__txt">
       <p class="eyebrow">Your host</p>
       <h2 id="hostH">Hello, I'm Darko</h2>
@@ -971,9 +971,9 @@ body.gal-open{overflow:hidden}
         <a class="logo" href="#top"><svg viewBox="0 0 40 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 47V20a16 16 0 0 1 32 0v27"/><path d="M9 20a11 11 0 0 1 22 0Z"/><path d="M20 9v11M12.2 12.2 20 20M27.8 12.2 20 20M9 20h22"/><path d="M9 47V25h22v22M20 25v22"/></g><circle cx="23.5" cy="37" r="1.4" fill="#b8924f"/></svg><span><b>Your London Stay</b><i>Hammersmith · W6</i></span></a>
         <p class="small">YourLondonStay, Hammersmith, London W6</p>
       </div>
-      <div><h4>Your stay</h4><ul><li><a href="#apartment">The apartment</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#book">Prices &amp; dates</a></li><li><a href="#faq">House rules &amp; FAQ</a></li><li><a href="#privacy">Privacy &amp; booking terms</a></li></ul></div>
-      <div><h4>Explore</h4><ul><li><a href="#location">Location</a></li><li><a href="#guide">London guide</a></li><li><a href="#reviews">Reviews</a></li></ul></div>
-      <div><h4>Contact</h4><ul><li><a href="https://wa.me/447848108122" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="#contact">Email us</a></li><li><a href="https://www.instagram.com/your.london.stay/" target="_blank" rel="noopener">Instagram</a></li></ul></div>
+      <div><h3>Your stay</h3><ul><li><a href="#apartment">The apartment</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#book">Prices &amp; dates</a></li><li><a href="#faq">House rules &amp; FAQ</a></li><li><a href="#privacy">Privacy &amp; booking terms</a></li></ul></div>
+      <div><h3>Explore</h3><ul><li><a href="#location">Location</a></li><li><a href="#guide">London guide</a></li><li><a href="#reviews">Reviews</a></li></ul></div>
+      <div><h3>Contact</h3><ul><li><a href="https://wa.me/447848108122" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="#contact">Email us</a></li><li><a href="https://www.instagram.com/your.london.stay/" target="_blank" rel="noopener">Instagram</a></li></ul></div>
     </div>
     <div class="foot__base"><span>© 2026 Your London Stay</span><span>Prices in GBP per night for the whole apartment.</span></div>
   </div>
