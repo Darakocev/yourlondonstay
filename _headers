@@ -6,7 +6,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Cross-Origin-Opener-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://a0.muscache.com; font-src 'self'; connect-src 'self' https://formsubmit.co; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests; frame-src 'self' https://www.google.com https://maps.google.com
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com https://translate.googleapis.com; img-src 'self' data: blob: https://a0.muscache.com https://www.gstatic.com https://translate.google.com https://translate.googleapis.com https://fonts.gstatic.com https://www.google.com; font-src 'self'; connect-src 'self' https://formsubmit.co https://translate.googleapis.com https://translate-pa.googleapis.com https://translate.google.com; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests; frame-src 'self' https://www.google.com https://maps.google.com https://translate.google.com https://translate.googleapis.com
 
 /guide/*
   X-Robots-Tag: noindex, nofollow
