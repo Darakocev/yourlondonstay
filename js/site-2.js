@@ -1,3 +1,5 @@
+/* Below-fold sections skip layout until needed (content-visibility); turned off before any in-page jump so links land exactly. */
+(function(){var h=document.documentElement,o=function(){h.classList.add("cv-off")};if(location.hash)o();document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href*='#']");if(a&&a.hash&&a.pathname===location.pathname)o()},true);addEventListener("hashchange",o);var s=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){o();return s.apply(this,arguments)}})();
 /* Visitor analytics: no cookies, nothing stored on your device. Sends anonymous page events to our own server. */
 (function(){
   var sid=window.ylsSid=Math.random().toString(36).slice(2,12),q=[],t0=Date.now(),hid=0,hidAt=0,maxS=0,sent={};
