@@ -42,7 +42,7 @@
 
   var btn = document.getElementById("langBtn"), pop = document.getElementById("langPop"), list = document.getElementById("langList"), q = document.getElementById("langQ");
   if (!btn) return;
-  function paintBtn() { var l = find(cur()); btn.innerHTML = flag(l[1]) + '<span>' + (l[0] === "zh-CN" || l[0] === "zh-TW" ? "ZH" : l[0].toUpperCase()) + '</span>'; btn.setAttribute("aria-label", "Language: " + l[2] + ". Change language"); }
+  function paintBtn() { var l = find(cur()); btn.innerHTML = flag(l[1]) + '<span>' + (l[0] === "zh-CN" || l[0] === "zh-TW" ? "ZH" : l[0].toUpperCase()) + '</span>'; var vis = (l[0] === "zh-CN" || l[0] === "zh-TW" ? "ZH" : l[0].toUpperCase()); btn.setAttribute("aria-label", vis + " – " + l[2]); }
   function fill(f) {
     f = (f || "").toLowerCase(); var c = cur(), h = "";
     L.forEach(function (l) { var e = en(l[0]); if (f && (l[2] + " " + e + " " + l[0]).toLowerCase().indexOf(f) < 0) return;
