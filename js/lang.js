@@ -24,7 +24,11 @@
     ["yi","il","ייִדיש"],["ug","cn","ئۇيغۇرچە"],["dv","mv","ދިވެހި"],["qu","pe","Runa Simi"],["gn","py","Avañe'ẽ"],["ay","bo","Aymar aru"]
   ];
   var KEEP = { en: 1 };
-  function cur() { var m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]*\/([^;]+)/); return m ? decodeURIComponent(m[1]) : "en"; }
+  // Languages with their own, properly translated page (indexed by Google). Others use Google Translate on the English page.
+  var STATIC = { es: "/es/", fr: "/fr/", de: "/de/", pt: "/pt/", ru: "/ru/", "zh-CN": "/zh/", ja: "/ja/", ar: "/ar/", hi: "/hi/", id: "/id/" };
+  var PAGE = document.documentElement.getAttribute("data-page-lang");
+  var PAGE_CODE = PAGE === "zh" ? "zh-CN" : PAGE;
+  function cur() { if (PAGE_CODE) return PAGE_CODE; var m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]*\/([^;]+)/); return m ? decodeURIComponent(m[1]) : "en"; }
   function setCookie(code) {
     var v = code === "en" ? "" : "/en/" + code, exp = code === "en" ? "; expires=Thu, 01 Jan 1970 00:00:00 GMT" : "; max-age=31536000";
     var host = location.hostname, base = host.replace(/^www\./, "");
@@ -54,13 +58,16 @@
   document.addEventListener("click", function (e) { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) close(); });
   list.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-l]"); if (!b) return;
-    var code = b.dataset.l; setCookie(code); if (window.ylsT) try { ylsT("clk", { t: "lang_" + code }); } catch (x) {}
-    location.reload();
+    var code = b.dataset.l; if (window.ylsT) try { ylsT("clk", { t: "lang_" + code }); } catch (x) {}
+    var hash = location.hash || "";
+    if (STATIC[code] || code === "en") { setCookie("en"); location.href = (STATIC[code] || "/") + hash; return; }
+    setCookie(code);
+    if (PAGE_CODE) location.href = "/" + hash; else location.reload();
   });
 
   // Load Google Translate only when a non-English language is chosen.
   var c = cur();
-  if (!KEEP[c]) {
+  if (!KEEP[c] && !PAGE_CODE) {
     window.googleTranslateElementInit = function () { new google.translate.TranslateElement({ pageLanguage: "en", autoDisplay: false }, "gtEl"); };
     var s = document.createElement("script"); s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"; s.async = true; document.body.appendChild(s);
     document.documentElement.classList.add("is-translated");

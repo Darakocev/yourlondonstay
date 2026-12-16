@@ -58,3 +58,9 @@ this public repository. Setup:
 3. /admin → Guest emails → upload the two PDFs.
 4. /admin → Guest emails → "Send a test email".
 Without `GMAIL_APP_PASSWORD` nothing changes: guests get the short FormSubmit confirmation as before.
+
+## Translated pages (/es/ /fr/ /de/ /pt/ /ru/ /zh/ /ja/ /ar/ /hi/ /id/)
+English `index.html` is the source. Translations live in `i18n/<lang>.json`; short texts written by the booking scripts are in `js/ui-i18n.js`.
+After any change to `index.html`: `python3 scripts/i18n.py extract` (lists new/changed strings in `i18n/en.json`), add their
+translations to each `i18n/<lang>.json`, then `python3 scripts/i18n.py build` (rewrites every `/<lang>/index.html`, hreflang links and `sitemap.xml`).
+Untranslated strings fall back to English. All other languages use Google Translate from the language button.

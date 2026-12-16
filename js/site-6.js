@@ -16,9 +16,9 @@ async function applyPromo(){
   if(!code){window.ylsPromoInfo=null;psay("");rerender();return;}
   pBtn.disabled=true;
   try{const r=await fetch("/api/checkout?promo="+encodeURIComponent(code),{cache:"no-store"});const d=await r.json();
-    if(d.valid){window.ylsPromoInfo={code:code,type:d.type,value:d.value,label:d.label};psay("Code "+code+" applied: "+d.label+".","ok");if(window.ylsT)ylsT("clk",{t:"promo_ok"});}
-    else{window.ylsPromoInfo=null;psay("This code is not valid.","err");}}
-  catch(e){psay("Could not check the code. Please try again.","err");}
+    if(d.valid){window.ylsPromoInfo={code:code,type:d.type,value:d.value,label:d.label};psay(__t("Code {c} applied: {l}.",{c:code,l:d.label}),"ok");if(window.ylsT)ylsT("clk",{t:"promo_ok"});}
+    else{window.ylsPromoInfo=null;psay(__t("This code is not valid."),"err");}}
+  catch(e){psay(__t("Could not check the code. Please try again."),"err");}
   pBtn.disabled=false;rerender();}
 pBtn.addEventListener("click",applyPromo);
 pIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();applyPromo();}});
@@ -52,7 +52,7 @@ async function goStripe(btn){
   if(!L)return;
   if(window.ylsT)ylsT("pay_click",{in:kd(L.cin),n:L.n,tot:L.tot});
   btn.disabled=true;const lbl=btn.textContent;btn.textContent="Opening secure payment…";
-  try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({checkIn:kd(L.cin),checkOut:kd(L.cout),guests:L.g,promo:window.ylsPromoInfo?window.ylsPromoInfo.code:undefined,testCode:tcode||undefined})});
+  try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({checkIn:kd(L.cin),checkOut:kd(L.cout),guests:L.g,promo:window.ylsPromoInfo?window.ylsPromoInfo.code:undefined,testCode:tcode||undefined,lang:document.documentElement.getAttribute("data-page-lang")||undefined})});
     const d=await r.json();if(r.ok&&d.url){if(window.ylsT)ylsT("pay_redirect",{tot:L.tot});setTimeout(function(){location.href=d.url;},150);return;}const em=d.error||"Something went wrong. Please message us.";if(window.ylsT)ylsT("pay_err",{msg:em,st:r.status});closeCx();say(em,true);}
   catch(e){if(window.ylsT)ylsT("pay_err",{msg:"connection"});closeCx();say("Connection problem. Please try again or message us.",true);}
   btn.disabled=false;btn.textContent=lbl;}

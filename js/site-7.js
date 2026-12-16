@@ -11,7 +11,7 @@
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!pop.hidden){close();bIn.focus();}});
   document.addEventListener("click",function(e){if(pop.hidden)return;var path=e.composedPath?e.composedPath():[];if(path.indexOf(pop)>-1||path.indexOf(bIn)>-1||path.indexOf(bOut)>-1)return;close();});
   var out=document.getElementById("qOut");
-  new MutationObserver(function(){if(out.textContent!=="Add date"&&!pop.hidden)setTimeout(close,450);}).observe(out,{childList:true,characterData:true,subtree:true});
+  new MutationObserver(function(){if(out.textContent!==__t("Add date")&&!pop.hidden)setTimeout(close,450);}).observe(out,{childList:true,characterData:true,subtree:true});
   /* Every "Check availability" link goes to the box at the top and opens the calendar */
   document.addEventListener("click",function(e){var a=e.target.closest('a[href="#book"]');if(!a||!card.contains(bIn))return;e.preventDefault();
     var nav=document.getElementById("nav");if(nav)nav.classList.remove("open");

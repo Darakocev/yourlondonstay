@@ -48,6 +48,7 @@ export default async (req) => {
   pence = Math.max(30, pence);
 
   const origin = new URL(req.url).origin;
+  const home = ["es", "fr", "de", "pt", "ru", "zh", "ja", "ar", "hi", "id"].includes(d.lang) ? `/${d.lang}/` : "/";
   const label = `${test ? "TEST PAYMENT · " : ""}${key(cin)} to ${key(cout)} · ${n} night${n > 1 ? "s" : ""} · ${g} guest${g > 1 ? "s" : ""}${promo ? ` · code ${normCode(d.promo)}` : ""}`;
   const f = new URLSearchParams({
     mode: "payment",
@@ -80,8 +81,8 @@ export default async (req) => {
     "custom_fields[0][type]": "text",
     "custom_fields[0][optional]": "true",
     "billing_address_collection": "required",
-    success_url: `${origin}/?booking=success&session={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/?booking=cancelled`,
+    success_url: `${origin}${home}?booking=success&session={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}${home}?booking=cancelled`,
   });
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",

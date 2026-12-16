@@ -15,7 +15,7 @@
   var DAY=864e5, MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
   function key(t){var d=new Date(t);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
   function parse(k){var p=k.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2]);}
-  var FMTC={};function fmt(t,o){o=o||{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"};var k=JSON.stringify(o);return (FMTC[k]||(FMTC[k]=new Intl.DateTimeFormat("en-GB",o))).format(new Date(t));}
+  var FMTC={};function fmt(t,o){o=o||{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"};var k=JSON.stringify(o);return (FMTC[k]||(FMTC[k]=new Intl.DateTimeFormat(window.__locale||"en-GB",o))).format(new Date(t));}
   function long(t){return fmt(t,{weekday:"short",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});}
   function money(n){return "£"+(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
   var now=new Date(), TODAY=Math.max(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),parse(CFG.updated)), LAST=parse(CFG.lastDate);
@@ -46,7 +46,7 @@
     ["entrance-wide","home","Private front door on the fourth-floor walkway"],["entrance-2","home","Fourth-floor entrance seen from the walkway"],["hall-door","home","Hallway leading to the front door"],["hallway","home","Bright hallway with track lighting"],["bedroom-hallway","home","View of the hallway from the bedroom"],["hallway-2","home","Hallway leading to the bedroom"]
   ];
   var CDN={};
-  function srcOf(n){return CDN[n]||("img/"+n+".webp");}
+  function srcOf(n){return CDN[n]||("/img/"+n+".webp");}
   var shown=PHOTOS.slice(), cur=0;
   function drawGal(f){
     shown=PHOTOS.filter(function(p){return f==="all"||p[1]===f;});
@@ -68,9 +68,9 @@
   /* calendar + quote */
   var s=new Date(TODAY),start={y:s.getUTCFullYear(),m:s.getUTCMonth()},view={y:start.y,m:start.m},cin=null,cout=null;
   function month(y,m){
-    var w=document.createElement("div"),h=document.createElement("h3");h.className="cal__m";h.textContent=MONTHS[m]+" "+y;w.appendChild(h);
+    var w=document.createElement("div"),h=document.createElement("h3");h.className="cal__m";h.textContent=fmt(Date.UTC(y,m,15),{month:"long",year:"numeric",timeZone:"UTC"});w.appendChild(h);
     var g=document.createElement("div");g.className="cal__g";
-    ["M","T","W","T","F","S","S"].forEach(function(d){var e=document.createElement("div");e.className="cal__dow";e.textContent=d;e.setAttribute("aria-hidden","true");g.appendChild(e);});
+    [0,1,2,3,4,5,6].map(function(i){return fmt(Date.UTC(2024,0,1+i),{weekday:"narrow",timeZone:"UTC"});}).forEach(function(d){var e=document.createElement("div");e.className="cal__dow";e.textContent=d;e.setAttribute("aria-hidden","true");g.appendChild(e);});
     var off=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7;for(var i=0;i<off;i++)g.appendChild(document.createElement("span"));
     var dim=new Date(Date.UTC(y,m+1,0)).getUTCDate(),lim=cin&&!cout?maxOut(cin):null,gs=+$("qGuests").value;
     for(var d=1;d<=dim;d++){
@@ -97,22 +97,22 @@
   var last=null;
   function quote(){
     var g=+$("qGuests").value,n=cin&&cout?Math.round((cout-cin)/DAY):0,L=$("qLines");L.innerHTML="";
-    $("qIn").textContent=cin?fmt(cin):"Add date";$("qOut").textContent=cout?fmt(cout):"Add date";
+    $("qIn").textContent=cin?fmt(cin):__t("Add date");$("qOut").textContent=cout?fmt(cout):__t("Add date");
     var wk=RATES?RATES.weekday:null,wd=(wk?Math.min(wk[0],wk[1],wk[2],wk[3],wk[4]):CFG.weekday)+ex(g),we=(wk?Math.min(wk[5],wk[6]):CFG.weekend)+ex(g);
     if(!n){
-      $("qRate").textContent="";$("qRateLbl").textContent="Add your dates to see the price";
+      $("qRate").textContent="";$("qRateLbl").textContent=__t("Add your dates to see the price");
       $("qDirect").setAttribute("aria-disabled","true");$("qPay").disabled=true;$("qAirbnb").href=CFG.airbnb;
       $("qWa").href="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent("Hello Darko, I'd like to check availability at Your London Stay.");
       last=null;return;
     }
     var grp={},ord=[],sub=0,disc=0,dl="";for(var t=cin;t<cout;t+=DAY){var r=rate(t,g);sub+=r;if(!grp[r]){grp[r]=0;ord.push(r);}grp[r]++;}
-    for(var i=0;i<CFG.discounts.length;i++){if(n>=CFG.discounts[i][0]){disc=Math.round(sub*CFG.discounts[i][1]*100)/100;dl=(n>=28?"Monthly":"Weekly")+" discount ("+Math.round(CFG.discounts[i][1]*100)+"%)";break;}}
+    for(var i=0;i<CFG.discounts.length;i++){if(n>=CFG.discounts[i][0]){disc=Math.round(sub*CFG.discounts[i][1]*100)/100;dl=__t(n>=28?"Monthly discount":"Weekly discount")+" ("+Math.round(CFG.discounts[i][1]*100)+"%)";break;}}
     var tot=sub-disc;
-    $("qRate").textContent=money(tot/n);$("qRateLbl").textContent="average per night";
-    ord.forEach(function(r){var c=grp[r];L.appendChild(li(money(r)+" × "+c+(c>1?" nights":" night"),money(r*c)));});
+    $("qRate").textContent=money(tot/n);$("qRateLbl").textContent=__t("average per night");
+    ord.forEach(function(r){var c=grp[r];L.appendChild(li(money(r)+" × "+c+" "+__t(c>1?"nights":"night"),money(r*c)));});
     if(disc)L.appendChild(li(dl,"−"+money(disc),"disc"));
-    var pr=window.ylsPromoInfo;if(pr){var pt=pr.type==="percent"?Math.round(tot*(100-pr.value))/100:Math.min(pr.value,tot);L.appendChild(li("Code "+pr.code+" ("+pr.label+")","−"+money(tot-pt),"disc"));tot=pt;}
-    L.appendChild(li("Total, "+n+(n>1?" nights":" night"),money(tot),"tot"));
+    var pr=window.ylsPromoInfo;if(pr){var pt=pr.type==="percent"?Math.round(tot*(100-pr.value))/100:Math.min(pr.value,tot);L.appendChild(li(__t("Code")+" "+pr.code+" ("+pr.label+")","−"+money(tot-pt),"disc"));tot=pt;}
+    L.appendChild(li(__t("Total")+", "+n+" "+__t(n>1?"nights":"night"),money(tot),"tot"));
     $("qDirect").setAttribute("aria-disabled","false");$("qPay").disabled=!window.ylsPayOn;
     $("qAirbnb").href=CFG.airbnb+"?check_in="+key(cin)+"&check_out="+key(cout)+"&adults="+g;
     var txt="Hello Darko, I'd like to book Your London Stay from "+long(cin)+" to "+long(cout)+" ("+n+(n>1?" nights":" night")+", "+g+(g>1?" guests":" guest")+"). Website price: "+money(tot)+".";
@@ -122,9 +122,9 @@
   }
   $("calMonths").addEventListener("click",function(e){
     var b=e.target.closest(".day");if(!b||b.disabled)return;var t=+b.dataset.t,h=$("calHint");
-    if(!cin||cout){if(!free(t))return;cin=t;cout=null;h.textContent="Now select your check-out date.";if(window.ylsT)ylsT("cal_in",{in:key(t)});}
-    else if(t>cin&&t<=maxOut(cin)){var ms=dayO(cin).minStay||1;if(Math.round((t-cin)/DAY)<ms){h.textContent="The minimum stay from this check-in date is "+ms+" nights.";return;}cout=t;h.textContent="Your dates are set. Book now and pay securely, or message us on WhatsApp.";}
-    else if(free(t)){cin=t;h.textContent="Check-in updated. Now select your check-out date.";if(window.ylsT)ylsT("cal_in",{in:key(t)});}
+    if(!cin||cout){if(!free(t))return;cin=t;cout=null;h.textContent=__t("Now select your check-out date.");if(window.ylsT)ylsT("cal_in",{in:key(t)});}
+    else if(t>cin&&t<=maxOut(cin)){var ms=dayO(cin).minStay||1;if(Math.round((t-cin)/DAY)<ms){h.textContent=__t("The minimum stay from this check-in date is {n} nights.",{n:ms});return;}cout=t;h.textContent=__t("Your dates are set. Book now and pay securely, or message us on WhatsApp.");}
+    else if(free(t)){cin=t;h.textContent=__t("Check-in updated. Now select your check-out date.");if(window.ylsT)ylsT("cal_in",{in:key(t)});}
     else return;
     render();
   });
@@ -143,9 +143,9 @@
     var runs=[],st=null,t=TODAY;for(;t<=LAST&&runs.length<3;t+=DAY){if(free(t)){if(st===null)st=t;}else if(st!==null){runs.push([st,t]);st=null;}}
     if(st!==null&&runs.length<3)runs.push([st,t]);
     var el=$("nextFree");
-    if(!runs.length){el.textContent="Fully booked for now. Message us to hear about cancellations.";$("heroNext").textContent="Ask us";return;}
-    el.appendChild(document.createTextNode("Next free: "));
-    runs.forEach(function(r,i){var b=document.createElement("strong"),k=Math.round((r[1]-r[0])/DAY);b.textContent=fmt(r[0],{day:"numeric",month:"short",timeZone:"UTC"})+(k>1?"–"+fmt(r[1],{day:"numeric",month:"short",timeZone:"UTC"}):" (1 night)");el.appendChild(b);if(i<runs.length-1)el.appendChild(document.createTextNode(" · "));});
+    if(!runs.length){el.textContent=__t("Fully booked for now. Message us to hear about cancellations.");$("heroNext").textContent=__t("Ask us");return;}
+    el.appendChild(document.createTextNode(__t("Next free: ")));
+    runs.forEach(function(r,i){var b=document.createElement("strong"),k=Math.round((r[1]-r[0])/DAY);b.textContent=fmt(r[0],{day:"numeric",month:"short",timeZone:"UTC"})+(k>1?"–"+fmt(r[1],{day:"numeric",month:"short",timeZone:"UTC"}):" (1 "+__t("night")+")");el.appendChild(b);if(i<runs.length-1)el.appendChild(document.createTextNode(" · "));});
     $("heroNext").textContent=fmt(runs[0][0],{day:"numeric",month:"short",timeZone:"UTC"});
   })();
   render();
