@@ -15,7 +15,7 @@
   var DAY=864e5, MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
   function key(t){var d=new Date(t);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
   function parse(k){var p=k.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2]);}
-  function fmt(t,o){return new Date(t).toLocaleDateString("en-GB",o||{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});}
+  var FMTC={};function fmt(t,o){o=o||{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"};var k=JSON.stringify(o);return (FMTC[k]||(FMTC[k]=new Intl.DateTimeFormat("en-GB",o))).format(new Date(t));}
   function long(t){return fmt(t,{weekday:"short",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});}
   function money(n){return "£"+(Math.round(n*100)/100).toLocaleString("en-GB",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
   var now=new Date(), TODAY=Math.max(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),parse(CFG.updated)), LAST=parse(CFG.lastDate);
