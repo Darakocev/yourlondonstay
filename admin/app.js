@@ -57,6 +57,13 @@ let timer = null;
 // ================= Auth =================
 function showLogin() { clearInterval(timer); $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); }
 function showApp() { $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); route(); }
+$('#resetBtn').onclick = async () => {
+  const b = $('#resetBtn'), m = $('#resetMsg'); b.disabled = true; m.textContent = 'Sending…';
+  try { const r = await fetch('/api/admin/reset-request', { method: 'POST' }); const d = await r.json().catch(() => ({}));
+    m.textContent = r.ok ? d.message : (d.error || 'Could not send the link. Please try again.'); }
+  catch { m.textContent = 'Connection problem. Please try again.'; }
+  setTimeout(() => { b.disabled = false; }, 60000);
+};
 $('#loginForm').onsubmit = async e => {
   e.preventDefault(); $('#loginErr').textContent = '';
   try { const r = await api('/login', { method: 'POST', body: { username: $('#u').value.trim(), password: $('#p').value } }); tok.set(r.token); $('#p').value = ''; showApp(); }

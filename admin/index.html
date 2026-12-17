@@ -83,7 +83,10 @@ td{padding:11px 10px;border-bottom:1px solid var(--linen);vertical-align:top}tr:
     <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
     <button class="btn" type="submit">Sign in</button>
     <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn btn-ghost" type="button" id="resetBtn" style="margin-top:8px;background:none;color:var(--ink);border:1px solid var(--line)">Reset password</button>
+    <p id="resetMsg" role="status" style="font-size:13px;margin-top:8px"></p>
   </form>
+  <form name="admin-reset" data-netlify="true" hidden aria-hidden="true"><input name="link"><input name="valid_until"></form>
 </section>
 
 <!-- APP -->

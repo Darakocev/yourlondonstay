@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Set a new password · YourLondonStay Admin</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#efe7dc;font:15px/1.5 system-ui,sans-serif;color:#161b27}
+.card{background:#fff;width:min(400px,92vw);padding:36px;border-radius:18px;border:1px solid #e3dacd;box-shadow:0 24px 60px rgba(29,36,51,.08)}
+h1{font:500 26px Georgia,serif;margin:0 0 6px}label{display:block;font-weight:500;margin:14px 0 6px}
+input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #e3dacd;border-radius:10px;font:inherit}
+button{width:100%;margin-top:20px;padding:12px;border:0;border-radius:999px;background:#162033;color:#fff;font:inherit;cursor:pointer}
+button:disabled{opacity:.6}.msg{margin-top:12px;min-height:20px}.err{color:#a1362b}.ok{color:#2f6b4f}a{color:#7f612c}
+</style></head>
+<body><main class="card">
+<h1>Set a new password</h1><p>YourLondonStay admin · this link works once, for 30 minutes.</p>
+<form id="f" novalidate>
+<input type="text" name="username" value="Admin" autocomplete="username" hidden>
+<label for="p1">New password (at least 12 characters)</label><input id="p1" type="password" autocomplete="new-password" minlength="12" required>
+<label for="p2">Repeat the new password</label><input id="p2" type="password" autocomplete="new-password" minlength="12" required>
+<button id="go" type="submit">Save new password</button>
+<p class="msg" id="msg" role="status"></p>
+</form>
+</main>
+<script src="/admin/reset.js"></script>
+</body></html>

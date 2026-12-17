@@ -11,11 +11,24 @@ export const ADMIN_USER = "Admin";
 const LEGACY_HASH = "scrypt:15:e0a2b69e02dc2fa6a7c5b91fc45a143a:1a6450ac2429fc42b62ebbadfe7be33d2a909f3a12bb373257d42726eed5f420";
 const TTL = 8 * 3600e3; // 8 hours
 
-export function checkPassword(pw) {
-  const [alg, n, salt, hex] = (process.env.ADMIN_PASSWORD_HASH || LEGACY_HASH).trim().split(":");
+// The current password hash: one set with "Reset password" (kept privately in Netlify Blobs) wins,
+// then ADMIN_PASSWORD_HASH, then the legacy hash. changedAt signs out every older login.
+const pwStore = () => getStore({ name: "admin", consistency: "strong" });
+async function currentHash() {
+  const b = await pwStore().get("pwhash", { type: "json" }).catch(() => null);
+  return { hash: (b && b.hash) || (process.env.ADMIN_PASSWORD_HASH || LEGACY_HASH).trim(), changedAt: (b && b.changedAt) || 0 };
+}
+const SCRYPT = { r: 8, p: 1, maxmem: 64 << 20 };
+export async function checkPassword(pw) {
+  const [alg, n, salt, hex] = (await currentHash()).hash.split(":");
   if (alg !== "scrypt" || !salt || !hex) return false;
-  const got = scryptSync(String(pw || ""), Buffer.from(salt, "hex"), 32, { N: 2 ** +n, r: 8, p: 1, maxmem: 64 << 20 });
+  const got = scryptSync(String(pw || ""), Buffer.from(salt, "hex"), 32, { N: 2 ** +n, ...SCRYPT });
   return timingSafeEqual(got, Buffer.from(hex, "hex"));
+}
+export async function setPassword(pw) {
+  const salt = randomBytes(16);
+  const hash = `scrypt:15:${salt.toString("hex")}:${scryptSync(String(pw), salt, 32, { N: 2 ** 15, ...SCRYPT }).toString("hex")}`;
+  await pwStore().setJSON("pwhash", { hash, changedAt: Date.now() });
 }
 
 // Signing secret. Must be the same in every function instance, otherwise a fresh login token is
@@ -36,7 +49,7 @@ async function secret() {
 const sign = async (body) => createHmac("sha256", await secret()).update(body).digest("base64url");
 
 export async function issueToken() {
-  const body = Buffer.from(JSON.stringify({ u: ADMIN_USER, exp: Date.now() + TTL })).toString("base64url");
+  const body = Buffer.from(JSON.stringify({ u: ADMIN_USER, iat: Date.now(), exp: Date.now() + TTL })).toString("base64url");
   return `${body}.${await sign(body)}`;
 }
 export async function verify(req) {
@@ -45,7 +58,10 @@ export async function verify(req) {
   if (!body || !sig) return null;
   const want = await sign(body);
   if (sig.length !== want.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
-  try { const p = JSON.parse(Buffer.from(body, "base64url").toString()); return p.exp > Date.now() ? p.u : null; } catch { return null; }
+  let p; try { p = JSON.parse(Buffer.from(body, "base64url").toString()); } catch { return null; }
+  if (!(p.exp > Date.now())) return null;
+  const { changedAt } = await currentHash();
+  return (p.iat || 0) >= changedAt ? p.u : null;
 }
 
 // Brute-force protection: 5 wrong passwords per IP → locked for 15 minutes.

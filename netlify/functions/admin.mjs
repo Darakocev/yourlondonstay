@@ -2,7 +2,10 @@
 // Every route except /login needs "Authorization: Bearer <token>" from /login.
 import { getStore } from "@netlify/blobs";
 import { DOCS, docsStore, sendGuestWelcome } from "../lib/guest-mail.mjs";
-import { ADMIN_USER, checkPassword, issueToken, verify, rateLimited } from "../lib/admin-auth.mjs";
+import { ADMIN_USER, checkPassword, issueToken, verify, rateLimited, setPassword } from "../lib/admin-auth.mjs";
+import { sendOwnerMail } from "../lib/guest-mail.mjs";
+import { throttled } from "../lib/throttle.mjs";
+import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const DAY = 864e5;
@@ -47,10 +50,47 @@ function visitorsFrom(events) {
 }
 
 const routes = {
+  // "Reset password": emails the owner a one-time link (30 minutes). Nobody else can receive it,
+  // because it always goes to the owner's own address, never to an address typed on the page.
+  "POST /reset-request": async (req, ctx) => {
+    const msg = { ok: true, message: "A secure reset link has been sent to the owner's email. It works once, for 30 minutes." };
+    if (await throttled("admin-reset", ctx.ip, 3, 3600e3)) return json({ error: "Too many requests. Please try again in an hour." }, 429);
+    const st = getStore({ name: "admin", consistency: "strong" });
+    const last = await st.get("reset", { type: "json" }).catch(() => null);
+    if (last && Date.now() - last.created < 60e3) return json(msg);
+    const t = randomBytes(32).toString("base64url"), exp = Date.now() + 30 * 60e3;
+    await st.setJSON("reset", { hash: createHash("sha256").update(t).digest("hex"), exp, created: Date.now() });
+    const origin = new URL(req.url).origin, link = `${origin}/admin/reset.html#t=${t}`;
+    const until = new Date(exp).toLocaleTimeString("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" });
+    let sent = await sendOwnerMail("Reset your YourLondonStay admin password",
+      `Someone (hopefully you) asked to reset the admin password for ${origin}/admin.\n\nOpen this link to choose a new password. It works once, until ${until} (UK time):\n${link}\n\nIf this wasn't you, ignore this email. Your password has not changed.`);
+    if (!sent) {
+      // No Gmail app password set: put the link in Netlify → Forms → "admin-reset" instead.
+      const f = await fetch(`${origin}/`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ "form-name": "admin-reset", link, valid_until: until + " UK time" }).toString() }).catch(() => ({ ok: false }));
+      sent = !!f.ok;
+    }
+    if (!sent) return json({ error: "The reset link could not be sent. Please try again later." }, 502);
+    return json(msg);
+  },
+  "POST /reset": async (req, ctx) => {
+    if (await throttled("admin-reset-use", ctx.ip, 10, 3600e3)) return json({ error: "Too many attempts. Please try again in an hour." }, 429);
+    const b = await req.json().catch(() => ({}));
+    const pw = String(b.password || "");
+    if (pw.length < 12 || pw.length > 200) return json({ error: "The new password must be at least 12 characters." }, 400);
+    const st = getStore({ name: "admin", consistency: "strong" });
+    const r = await st.get("reset", { type: "json" }).catch(() => null);
+    const got = Buffer.from(createHash("sha256").update(String(b.token || "")).digest("hex"));
+    if (!r || Date.now() > r.exp || got.length !== r.hash.length || !timingSafeEqual(got, Buffer.from(r.hash)))
+      return json({ error: "This link is invalid or has expired. Please request a new one on the sign-in page." }, 400);
+    await st.delete("reset");
+    await setPassword(pw);
+    return json({ ok: true });
+  },
   "POST /login": async (req, ctx) => {
     if (await rateLimited(ctx.ip)) return json({ error: "Too many attempts. Try again in 15 minutes." }, 429);
     const b = await req.json().catch(() => ({}));
-    const ok = b.username === ADMIN_USER && checkPassword(b.password);
+    const ok = b.username === ADMIN_USER && (await checkPassword(b.password));
     await rateLimited(ctx.ip, !ok);
     if (!ok) return json({ error: "Invalid username or password" }, 401);
     return json({ token: await issueToken(), user: ADMIN_USER });
@@ -137,7 +177,7 @@ export default async (req, ctx) => {
   const path = new URL(req.url).pathname.replace(/^\/api\/admin/, "") || "/";
   const h = routes[`${req.method} ${path}`];
   if (!h) return json({ error: "Not found" }, 404);
-  if (path !== "/login" && !(await verify(req))) return json({ error: "unauthorized" }, 401);
+  if (!["/login", "/reset-request", "/reset"].includes(path) && !(await verify(req))) return json({ error: "unauthorized" }, 401);
   try { return await h(req, ctx); } catch (e) { console.error("admin", path, e); return json({ error: "Server error" }, 500); }
 };
 
