@@ -86,3 +86,15 @@ export async function sendGuestWelcome(r, kind = "card") {
     return { sent: false, reason: "send failed" };
   }
 }
+
+// Short plain-text email to the owner (used by the Stripe webhook and the daily capture check).
+export async function sendOwnerMail(subject, text) {
+  const pass = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
+  const user = process.env.GMAIL_USER || "4yourlondonstay@gmail.com";
+  if (!pass) return false;
+  try {
+    const t = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
+    await t.sendMail({ from: `YourLondonStay <${user}>`, to: process.env.BOOKING_EMAIL || "4yourlondonstay@gmail.com", subject, text });
+    return true;
+  } catch (e) { console.error("owner-mail failed", e && e.message); return false; }
+}

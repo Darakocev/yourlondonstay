@@ -3,11 +3,9 @@
 //  - records it as a Netlify Forms submission ("booking"),
 //  - emails the owner the booking details and emails the guest a confirmation (FormSubmit autoresponse).
 // Returns a short summary so the website can show the confirmation screen.
-import { getStore } from "@netlify/blobs";
-import { sendGuestWelcome } from "../lib/guest-mail.mjs";
+import { bookings, recordSession } from "../lib/record-booking.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-const DAY = 864e5;
 const fmt = (k) => { const t = Date.parse(k + "T00:00:00Z"); return Number.isFinite(t) ? new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : k; };
 const summary = (r) => ({
   ok: true,
@@ -28,49 +26,19 @@ export default async (req, ctx) => {
   const secret = (process.env.STRIPE_SECRET_KEY || "").replace(/\s+/g, "");
   if (!secret) return json({ ok: false }, 503);
 
-  const store = getStore("bookings");
-  const saved = await store.get(id, { type: "json" });
-  if (saved) return json(summary(saved));
-
-  const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${id}`, { headers: { authorization: `Bearer ${secret}` } });
-  const s = await r.json().catch(() => ({}));
-  if (!r.ok) { console.error("Stripe session read failed", r.status, s && s.error && s.error.message); return json({ ok: false }, 502); }
-  if (s.status !== "complete") return json({ ok: false, status: s.status }, 409);
-
-  const m = s.metadata || {};
-  const c = s.customer_details || {};
-  const piId = typeof s.payment_intent === "string" ? s.payment_intent : (s.payment_intent && s.payment_intent.id) || "";
-  const nights = Math.round((Date.parse(m.check_out) - Date.parse(m.check_in)) / DAY) || "";
-  const rec = {
-    reference: "YLS-" + id.slice(-6).toUpperCase(),
-    check_in: m.check_in || "",
-    check_out: m.check_out || "",
-    nights: String(nights),
-    guests: m.guests || "",
-    amount_paid: `£${((s.amount_total || 0) / 100).toFixed(2)}`,
-    full_price: m.full_price ? `£${m.full_price}` : "",
-    discount_code: m.promo || "",
-    payment_status: s.payment_status === "paid" ? "paid" : "card held - capture in Stripe to charge",
-    guest_name: c.name || "",
-    guest_email: c.email || "",
-    guest_phone: c.phone || "",
-    special_request: ((s.custom_fields || []).find((f) => f.key === "requests")?.text?.value || "").slice(0, 500),
-    stripe_link: piId ? `https://dashboard.stripe.com/${s.livemode ? "" : "test/"}payments/${piId}` : "",
-    session: id,
-  };
-  await store.setJSON(id, { ...rec, at: new Date().toISOString() });
-  // A one-time reminder code is used up once a booking is paid with it.
-  if (/^STAY5-/.test(rec.discount_code)) {
-    const codes = getStore("codes"), c = await codes.get(rec.discount_code, { type: "json" }).catch(() => null);
-    if (c && !c.used_at) await codes.setJSON(rec.discount_code, { ...c, used_at: new Date().toISOString(), booking: rec.reference });
+  const store = bookings();
+  let rec = await store.get(id, { type: "json" });
+  // Already saved and the owner already told: just show the confirmation again (reloads do not resend).
+  if (rec && rec.owner_notified) return json(summary(rec));
+  if (!rec) {
+    const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${id}`, { headers: { authorization: `Bearer ${secret}` } });
+    const s = await r.json().catch(() => ({}));
+    if (!r.ok) { console.error("Stripe session read failed", r.status, s && s.error && s.error.message); return json({ ok: false }, 502); }
+    if (s.status !== "complete") return json({ ok: false, status: s.status }, 409);
+    rec = (await recordSession(s, ctx)).rec;
   }
-
-  // Automatic welcome email from the YourLondonStay Gmail with the Welcome Pack and "How to get here" attached.
   const autoMail = !!(process.env.GMAIL_APP_PASSWORD && rec.guest_email);
-  if (autoMail) {
-    const p = sendGuestWelcome(rec, "card").catch((e) => console.error("guest-mail", e));
-    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(p); else await p;
-  }
+  await store.setJSON(id, { ...rec, owner_notified: "browser" });
 
   const origin = new URL(req.url).origin;
   const f = await fetch(`${origin}/`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ "form-name": "booking", ...rec }).toString() }).catch((e) => ({ ok: false, status: String(e) }));

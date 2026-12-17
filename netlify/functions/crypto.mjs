@@ -14,6 +14,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { throttled } from "../lib/throttle.mjs";
 import { key, priceStay, promoFor, normCode, applyPromo, loadRates } from "../lib/pricing.mjs";
 import { TERMS_VERSION, termsOk, TERMS_ERROR } from "../lib/terms.mjs";
+import { holdDates } from "../lib/holds.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 // Owner's BNB Chain wallet (checked: QR code and EIP-55 checksum). Netlify env CRYPTO_ADDRESS overrides it.
@@ -118,6 +119,7 @@ export default async (req, ctx) => {
   };
   await proofs().set(id, await file.arrayBuffer(), { metadata: { k, type, ref, check_in: rec.check_in, check_out: rec.check_out, email, created: rec.created } });
   rec.screenshot = `${u.origin}/api/crypto?proof=${id}&k=${k}`;
+  await holdDates(rec.check_in, rec.check_out, ref).catch((e) => console.error("hold failed", ref, e && e.message));
 
   const fmt = (s) => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const guestText = `Hello ${name.split(" ")[0]},\n\nThank you for booking Your London Stay. We have received your crypto payment confirmation.\n\n` +
