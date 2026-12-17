@@ -13,6 +13,7 @@ import { getStore } from "@netlify/blobs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { throttled } from "../lib/throttle.mjs";
 import { key, priceStay, promoFor, normCode, applyPromo, loadRates } from "../lib/pricing.mjs";
+import { TERMS_VERSION, termsOk, TERMS_ERROR } from "../lib/terms.mjs";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 // Owner's BNB Chain wallet (checked: QR code and EIP-55 checksum). Netlify env CRYPTO_ADDRESS overrides it.
@@ -92,6 +93,7 @@ export default async (req, ctx) => {
   const name = clean(f.get("name"), 80), email = clean(f.get("email"), 120), phone = clean(f.get("phone"), 40), txid = clean(f.get("txid"), 160);
   if (name.length < 2) return json({ error: "Please enter your full name." }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "Please enter a valid email address." }, 400);
+  if (!termsOk(clean(f.get("terms"), 20))) return json({ error: TERMS_ERROR }, 400);
   const file = f.get("screenshot");
   if (!file || typeof file.arrayBuffer !== "function" || !file.size) return json({ error: "Please attach a screenshot of your transaction." }, 400);
   const type = IMG[file.type] ? file.type : "";
@@ -112,6 +114,7 @@ export default async (req, ctx) => {
     wallet: c.address, transaction_id: txid || "not given",
     guest_name: name, guest_email: email, guest_phone: phone || "not given",
     created: new Date().toISOString(),
+    terms_version: TERMS_VERSION,
   };
   await proofs().set(id, await file.arrayBuffer(), { metadata: { k, type, ref, check_in: rec.check_in, check_out: rec.check_out, email, created: rec.created } });
   rec.screenshot = `${u.origin}/api/crypto?proof=${id}&k=${k}`;

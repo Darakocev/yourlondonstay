@@ -4,6 +4,30 @@ function psay(t,cls){pMsg.hidden=!t;pMsg.textContent=t||"";pMsg.className="promo
 const sp=new URLSearchParams(location.search),q=sp.get("booking"),sid=sp.get("session");
 const tcode=null;try{sessionStorage.removeItem("ylsTestPay");}catch(e){}
 let stripeOn=false;
+/* Terms consent (DMCC/CCR): guest must tick before any payment. Version is sent to the server and stored with the booking. */
+const TERMS_V="2026-12-17";
+const tTxt={
+en:['I agree to the <a href="/terms/" target="_blank" rel="noopener">Terms &amp; Conditions</a>, including the house rules and cancellation policy, and the <a href="#privacy">privacy notice</a>.','Please tick the box to accept the Terms & Conditions.'],
+de:['Ich akzeptiere die <a href="/terms/" target="_blank" rel="noopener">AGB</a> einschließlich Hausordnung und Stornobedingungen sowie die <a href="#privacy">Datenschutzhinweise</a>.','Bitte bestätigen Sie die AGB, um fortzufahren.'],
+es:['Acepto los <a href="/terms/" target="_blank" rel="noopener">Términos y condiciones</a>, incluidas las normas de la casa y la política de cancelación, y el <a href="#privacy">aviso de privacidad</a>.','Marca la casilla para aceptar los Términos y condiciones.'],
+fr:['J’accepte les <a href="/terms/" target="_blank" rel="noopener">Conditions générales</a>, y compris le règlement intérieur et les conditions d’annulation, ainsi que la <a href="#privacy">politique de confidentialité</a>.','Veuillez cocher la case pour accepter les Conditions générales.'],
+pt:['Aceito os <a href="/terms/" target="_blank" rel="noopener">Termos e Condições</a>, incluindo as regras da casa e a política de cancelamento, e o <a href="#privacy">aviso de privacidade</a>.','Marque a caixa para aceitar os Termos e Condições.'],
+ru:['Я принимаю <a href="/terms/" target="_blank" rel="noopener">Условия бронирования</a>, включая правила проживания и условия отмены, а также <a href="#privacy">политику конфиденциальности</a>.','Отметьте флажок, чтобы принять Условия бронирования.'],
+zh:['我同意<a href="/terms/" target="_blank" rel="noopener">条款与条件</a>（包括入住规则和取消政策）以及<a href="#privacy">隐私声明</a>。','请勾选以接受条款与条件。'],
+ja:['<a href="/terms/" target="_blank" rel="noopener">利用規約</a>（ハウスルールとキャンセルポリシーを含む）および<a href="#privacy">プライバシーポリシー</a>に同意します。','続行するには利用規約に同意してください。'],
+ar:['أوافق على <a href="/terms/" target="_blank" rel="noopener">الشروط والأحكام</a>، بما في ذلك قواعد السكن وسياسة الإلغاء، و<a href="#privacy">إشعار الخصوصية</a>.','يرجى تحديد المربع للموافقة على الشروط والأحكام.'],
+hi:['मैं <a href="/terms/" target="_blank" rel="noopener">नियम और शर्तें</a> (घर के नियम और रद्दीकरण नीति सहित) और <a href="#privacy">गोपनीयता सूचना</a> से सहमत हूँ।','कृपया नियम और शर्तें स्वीकार करने के लिए बॉक्स पर टिक करें।'],
+id:['Saya menyetujui <a href="/terms/" target="_blank" rel="noopener">Syarat &amp; Ketentuan</a>, termasuk aturan rumah dan kebijakan pembatalan, serta <a href="#privacy">pemberitahuan privasi</a>.','Centang kotak untuk menyetujui Syarat & Ketentuan.']};
+const tL=tTxt[document.documentElement.getAttribute("data-page-lang")||"en"]||tTxt.en;
+const tLab=document.createElement("label");tLab.className="check bk__terms";
+const tIn=document.createElement("input");tIn.type="checkbox";tIn.id="qTerms";tIn.required=true;tIn.setAttribute("aria-describedby","qTermsErr");
+const tSp=document.createElement("span");tSp.innerHTML=tL[0];tLab.appendChild(tIn);tLab.appendChild(tSp);
+const tErr=document.createElement("p");tErr.id="qTermsErr";tErr.className="pay__msg pay__msg--err";tErr.setAttribute("role","alert");tErr.hidden=true;tErr.textContent=tL[1];
+tLab.style.margin="4px 0 10px";pay.parentNode.insertBefore(tLab,pay);pay.parentNode.insertBefore(tErr,pay);
+function syncTerms(){tLab.hidden=pay.hidden;if(pay.hidden)tErr.hidden=true;}
+new MutationObserver(syncTerms).observe(pay,{attributes:true,attributeFilter:["hidden"]});syncTerms();
+tIn.addEventListener("change",function(){if(tIn.checked)tErr.hidden=true;});
+function termsOk(){if(tIn.checked)return true;tErr.hidden=false;tIn.focus();if(window.ylsT)ylsT("terms_missing",{});return false;}
 function rerender(){const g=document.getElementById("qGuests");if(g)g.dispatchEvent(new Event("change"));}
 fetch("/api/checkout"+(tcode?"?testpay="+encodeURIComponent(tcode):""),{cache:"no-store"}).then(function(r){return r.json();}).then(function(c){
   if(!c||!c.enabled)return;stripeOn=true;window.ylsPayOn=true;pay.hidden=false;pBox.hidden=false;
@@ -50,9 +74,10 @@ const kd=function(t){return new Date(t).toISOString().slice(0,10);};
 async function goStripe(btn){
   const L=window.ylsQuote&&window.ylsQuote();
   if(!L)return;
+  if(!termsOk()){closeCx();return;}
   if(window.ylsT)ylsT("pay_click",{in:kd(L.cin),n:L.n,tot:L.tot});
   btn.disabled=true;const lbl=btn.textContent;btn.textContent="Opening secure payment…";
-  try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({checkIn:kd(L.cin),checkOut:kd(L.cout),guests:L.g,promo:window.ylsPromoInfo?window.ylsPromoInfo.code:undefined,testCode:tcode||undefined,lang:document.documentElement.getAttribute("data-page-lang")||undefined})});
+  try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({checkIn:kd(L.cin),checkOut:kd(L.cout),guests:L.g,promo:window.ylsPromoInfo?window.ylsPromoInfo.code:undefined,testCode:tcode||undefined,terms:tIn.checked?TERMS_V:undefined,lang:document.documentElement.getAttribute("data-page-lang")||undefined})});
     const d=await r.json();if(r.ok&&d.url){if(window.ylsT)ylsT("pay_redirect",{tot:L.tot});setTimeout(function(){location.href=d.url;},150);return;}const em=d.error||"Something went wrong. Please message us.";if(window.ylsT)ylsT("pay_err",{msg:em,st:r.status});closeCx();say(em,true);}
   catch(e){if(window.ylsT)ylsT("pay_err",{msg:"connection"});closeCx();say("Connection problem. Please try again or message us.",true);}
   btn.disabled=false;btn.textContent=lbl;}
@@ -93,11 +118,12 @@ function shrink(file){return new Promise(function(res){
   img.onerror=function(){URL.revokeObjectURL(u);res(file);};img.src=u;});}
 cxE("cxForm").addEventListener("submit",async function(e){
   e.preventDefault();const f=e.target,L=cxQ;if(!L)return;cxErr("");
+  if(!tIn.checked){closeCx();termsOk();return;}
   if(f.name.value.trim().length<2)return cxErr("Please enter your full name.");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()))return cxErr("Please enter a valid email address.");
   const file=cxE("cxFile").files[0];if(!file)return cxErr("Please attach a screenshot of your transaction.");
   const btn=cxE("cxSend");btn.disabled=true;btn.textContent="Sending…";
-  try{const fd=new FormData(f);fd.set("screenshot",await shrink(file));fd.set("checkIn",kd(L.cin));fd.set("checkOut",kd(L.cout));fd.set("guests",String(L.g));if(window.ylsPromoInfo)fd.set("promo",window.ylsPromoInfo.code);
+  try{const fd=new FormData(f);fd.set("screenshot",await shrink(file));fd.set("checkIn",kd(L.cin));fd.set("checkOut",kd(L.cout));fd.set("guests",String(L.g));fd.set("terms",TERMS_V);if(window.ylsPromoInfo)fd.set("promo",window.ylsPromoInfo.code);
     if(fd.get("screenshot").size>5e6){cxErr("The screenshot is too large. Please use a smaller image (under 5 MB).");throw 0;}
     const r=await fetch("/api/crypto",{method:"POST",body:fd});const d=await r.json();
     if(!r.ok||!d.ok){cxErr(d.error||"Something went wrong. Please try again or message us.");throw 0;}
@@ -111,4 +137,4 @@ cxE("cxForm").addEventListener("submit",async function(e){
     st.appendChild(box);cxE("cxCard").hidden=true;return;
   }catch(x){if(x!==0){if(window.ylsT)ylsT("cx_err",{});cxErr("Connection problem. Please try again or message us.");}}
   btn.disabled=false;btn.textContent="Confirm my payment";});
-pay.addEventListener("click",function(){if(cxCfg)openCx();else goStripe(pay);});}
+pay.addEventListener("click",function(){if(!termsOk())return;if(cxCfg)openCx();else goStripe(pay);});}

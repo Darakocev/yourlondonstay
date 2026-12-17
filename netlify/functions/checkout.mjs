@@ -2,6 +2,7 @@
 // The price is recalculated here from the same rules as the website calendar,
 // so a visitor cannot change the amount they pay.
 import { key, priceStay, promoFor, normCode, loadRates } from "../lib/pricing.mjs";
+import { TERMS_VERSION, termsOk, TERMS_ERROR } from "../lib/terms.mjs";
 // Private test payment: open the site with ?testpay=<TEST_PAY_CODE> to pay a small fixed amount
 // (TEST_PAY_PENCE, default 100 = £1, Stripe minimum is 30p). Works even while PAYMENTS_ENABLED is off,
 // so the owner can test a real card and refund before guests see the button.
@@ -37,6 +38,8 @@ export default async (req) => {
   if (mode === "none") return json({ error: "Online payment is not set up yet. Please message us to book.", ...(test ? { key: secret ? `starts with "${secret.slice(0, 8)}", ${secret.length} characters` : "empty" } : {}) }, 503);
   // Online payment stays closed to guests until PAYMENTS_ENABLED=true in Netlify.
   if (!enabled && !test) return json({ error: "Online payment is not available yet. Please request to book or message us." }, 503);
+  if (!termsOk(d.terms)) return json({ error: TERMS_ERROR }, 400);
+  const acceptedAt = new Date().toISOString();
   const P = priceStay(d.checkIn, d.checkOut, d.guests, await loadRates());
   if (P.error) return json({ error: P.error }, P.status);
   const { cin, cout, g, n, sub, disc } = P;
@@ -71,6 +74,10 @@ export default async (req) => {
     "payment_intent_data[metadata][promo]": promo ? normCode(d.promo) : "",
     "metadata[full_price]": (sub - disc).toFixed(2),
     "metadata[test_payment]": test ? "yes" : "no",
+    "metadata[terms_version]": TERMS_VERSION,
+    "metadata[terms_accepted_at]": acceptedAt,
+    "payment_intent_data[metadata][terms_version]": TERMS_VERSION,
+    "payment_intent_data[metadata][terms_accepted_at]": acceptedAt,
     "payment_intent_data[metadata][test_payment]": test ? "yes" : "no",
     // Unpaid payment pages close after 35 minutes, so old links cannot be paid for dates taken since.
     expires_at: String(Math.floor(Date.now() / 1000) + 35 * 60),
