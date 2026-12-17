@@ -1,7 +1,8 @@
 // Stripe webhook: saves a booking even if the guest closes the tab before returning to the website.
 // Setup (owner, once): Stripe Dashboard → Developers → Webhooks → Add endpoint
 //   URL: https://yourlondonstay.com/api/stripe-webhook   Event: checkout.session.completed
-// then put its "Signing secret" (whsec_...) in Netlify as STRIPE_WEBHOOK_SECRET. Without it this endpoint does nothing.
+// Optional: its "Signing secret" (whsec_...) in Netlify as STRIPE_WEBHOOK_SECRET. Without it, every event is
+// fetched again from Stripe with our own secret key, so a fake request can never create a booking.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { bookings, recordSession } from "../lib/record-booking.mjs";
 import { sendOwnerMail } from "../lib/guest-mail.mjs";
@@ -19,11 +20,19 @@ function validSignature(raw, header, secret) {
 
 export default async (req, ctx) => {
   if (req.method !== "POST") return ok({ error: "Method not allowed" }, 405);
-  const secret = (process.env.STRIPE_WEBHOOK_SECRET || "").trim();
-  if (!secret) return ok({ error: "Webhook not configured" }, 503);
+  const whsec = (process.env.STRIPE_WEBHOOK_SECRET || "").trim();
+  const key = (process.env.STRIPE_SECRET_KEY || "").replace(/\s+/g, "");
   const raw = await req.text();
-  if (!validSignature(raw, req.headers.get("stripe-signature"), secret)) return ok({ error: "Bad signature" }, 400);
   let ev; try { ev = JSON.parse(raw); } catch { return ok({ error: "Bad request" }, 400); }
+  if (whsec) {
+    if (!validSignature(raw, req.headers.get("stripe-signature"), whsec)) return ok({ error: "Bad signature" }, 400);
+  } else {
+    // No signing secret: trust only what Stripe itself returns for this event id.
+    if (!key || !/^evt_[A-Za-z0-9]{8,200}$/.test(ev.id || "")) return ok({ error: "Bad request" }, 400);
+    const r = await fetch(`https://api.stripe.com/v1/events/${ev.id}`, { headers: { authorization: `Bearer ${key}` } });
+    if (!r.ok) return ok({ error: "Unknown event" }, 400);
+    ev = await r.json();
+  }
   if (ev.type !== "checkout.session.completed") return ok();
   const s = ev.data && ev.data.object;
   if (!s || !/^cs_(live|test)_/.test(s.id || "") || s.status !== "complete") return ok();
