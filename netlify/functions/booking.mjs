@@ -51,9 +51,9 @@ export default async (req, ctx) => {
   const guestText =
     `Hello ${first},\n\nThank you for booking Your London Stay, Hammersmith W6.\n\n` +
     `Booking reference: ${rec.reference}\nCheck-in: ${fmt(rec.check_in)} (from 12:00)\nCheck-out: ${fmt(rec.check_out)} (by 11:00)\n` +
-    `Nights: ${rec.nights}\nGuests: ${rec.guests}\nAmount held on your card: ${rec.amount_paid}\n\n` +
-    `What happens next: your card has been authorised (held), not charged. We check your dates and confirm by email or WhatsApp, usually within the hour. ` +
-    `The payment is only taken once we confirm. If we cannot confirm your dates, the hold is released and you are not charged.\n\n` +
+    `Nights: ${rec.nights}\nGuests: ${rec.guests}\nAmount paid: ${rec.amount_paid}\n\n` +
+    `Your booking is confirmed and paid. We will send your arrival details by email before your stay. ` +
+    `In the rare case that your dates are no longer available, we will refund you in full straight away.\n\n` +
     `Cancellation: full refund if you cancel at least 45 days before check-in; no refund for later cancellations.\n\n` +
     `Questions? Reply to this email, or WhatsApp +44 7848 108122.\n\nDarko\nYour London Stay · yourlondonstay.com`;
   const notify = {

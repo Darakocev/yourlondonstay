@@ -61,8 +61,7 @@ export default async (req) => {
     "line_items[0][price_data][unit_amount]": String(pence),
     "line_items[0][price_data][product_data][name]": "Your London Stay, Hammersmith W6",
     "line_items[0][price_data][product_data][description]": label,
-    // Card is authorised now and charged when the host confirms the dates (within 7 days).
-    "payment_intent_data[capture_method]": "manual",
+    // Charged straight away (owner's decision, 17 Dec 2026): the booking is confirmed instantly, no manual capture.
     "payment_intent_data[description]": `Your London Stay ${label}`,
     "payment_intent_data[metadata][check_in]": key(cin),
     "payment_intent_data[metadata][check_out]": key(cout),

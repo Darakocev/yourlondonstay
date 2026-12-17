@@ -38,7 +38,6 @@
 "d44ac2576a": "Rabattcode",
 "cfea419c3b": "Einlösen",
 "a4fba6976a": "Jetzt buchen",
-"28bffbefd5": "Keine Plattformgebühren. Die Karte wird nur vorgemerkt, nicht belastet, bis wir Ihre Termine bestätigen.",
 "a465a2d212": "<1><2>4,95 Gästebewertung</2>20 verifizierte Aufenthalte</1>",
 "6e19f424f1": "<1><2>Ganze Wohnung</2>Ganz für Sie allein</1>",
 "5ed69470cb": "<1><2>Heathrow, direkt</2>Piccadilly Line</1>",
@@ -313,7 +312,6 @@
 "42acda830d": "<1>Ihre Rechte.</1> Sie können per E-Mail Auskunft, Berichtigung oder Löschung Ihrer Daten verlangen oder der Nutzung widersprechen. Sie können sich auch beim Information Commissioner's Office (ico.org.uk) beschweren.",
 "fbf7b54499": "Buchungsinformationen",
 "5a720b9440": "Die Preise gelten pro Nacht für die gesamte Wohnung in Pfund Sterling, und der Gesamtbetrag im Preisfeld ist der volle Preis Ihres Aufenthalts. Bei Direktbuchungen gibt es keine versteckten Buchungsgebühren.",
-"f36e796126": "Wenn Sie online buchen und bezahlen, wird Ihre Karte nur autorisiert (vorgemerkt), nicht belastet. Wir prüfen Ihre Termine und bestätigen schriftlich (E-Mail oder WhatsApp); erst dann wird die Zahlung eingezogen. Können wir Ihre Termine nicht bestätigen, wird die Vormerkung aufgehoben und Ihnen nichts berechnet. Ihre Buchung ist erst mit unserer schriftlichen Bestätigung verbindlich.",
 "9a7c475670": "Stornierung: volle Erstattung bei Stornierung mindestens 45 Tage vor der Anreise; keine Erstattung bei späterer Stornierung. Das gesetzliche 14-tägige Widerrufsrecht gilt nicht für Unterkünfte, die für bestimmte Termine gebucht werden.",
 "ba9aef55ff": "Bitte lesen Sie vor der Buchung die Hausregeln im Abschnitt „Gut zu wissen“.",
 "2df3a7a983": "Ihre Tür in West-London.",
@@ -325,7 +323,6 @@
 "b965ae66fc": "Entdecken",
 "3ab051fa30": "<1>London-Guide</1>",
 "262e50711c": "<1>E-Mail an uns</1>",
-"b2a6dce5c9": "<1>© 2026 Your London Stay</1><2>Preise in GBP pro Nacht für die gesamte Wohnung.</2>",
 "37dacf4585": "<1>Termine prüfen</1>",
 "cac12fa9a2": "<1>Preise je nach Datum</1>",
 "edcafcf2e0": "Wie möchten Sie bezahlen?",
@@ -345,7 +342,6 @@
 "865ad28655": "Mit Karte zahlen",
 "9af6878e30": "Visa, Mastercard, Amex, Apple Pay und Google Pay über die sichere Zahlungsseite von Stripe.",
 "71b87ce6da": "Weiter zur Kartenzahlung",
-"88dc8bab85": "Ihre Karte wird nur vorgemerkt. Wir buchen die Zahlung ab, sobald wir Ihre Termine bestätigen.",
 "14340de0a9": "Ganze Wohnung mit 1 Schlafzimmer in Hammersmith, West-London, für bis zu 4 Gäste. Kurzaufenthalte, Monats- und Langzeitmieten inklusive Nebenkosten. Piccadilly Line direkt nach Heathrow. Direkt buchen.",
 "498347ae16": "Apartment für Kurz- und Langzeitaufenthalte in Hammersmith, London W6",
 "8c10f53566": "Ganze Wohnung mit 1 Schlafzimmer für bis zu 4 Gäste. Kurzaufenthalte, Monats- und Langzeitmieten inklusive Nebenkosten. Von Gästen mit 4,95 bewertet.",
@@ -393,5 +389,9 @@
 "08611352ab": "Alle 21 Bewertungen anzeigen",
 "66157a4286": "Alle 21 Airbnb-Bewertungen, die neuesten zuerst. Bewertungen sind leicht gekürzt. Zuletzt geprüft im Dezember 2026. <1>Die vollständigen Bewertungen auf Airbnb lesen</1>",
 "a1e4de6f1e": "„Schöne, sehr saubere Wohnung nahe den öffentlichen Verkehrsmitteln, und der Gastgeber ist immer sehr freundlich und aufmerksam. Sehr empfehlenswert.“",
-"cf20f988db": "<1>Natalia</1>Dezember 2026 · Airbnb"
+"cf20f988db": "<1>Natalia</1>Dezember 2026 · Airbnb",
+"0a110e1dfc": "Keine Plattformgebühren. Sofortige Bestätigung.",
+"6a643c8b13": "Wenn Sie online buchen und bezahlen, wird die Zahlung sofort eingezogen und Ihre Buchung sofort per E-Mail bestätigt. Sollten Ihre Termine im seltenen Fall nicht mehr verfügbar sein, erstatten wir Ihnen sofort den vollen Betrag.",
+"cc303eb2b3": "Sichere Zahlung über Stripe. Ihre Buchung wird sofort bestätigt.",
+"8fd7b781ff": "<1>© 2026 Your London Stay · <2>AGB</2></1><3>Preise in GBP pro Nacht für die gesamte Wohnung.</3>"
 }

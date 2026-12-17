@@ -38,7 +38,6 @@
 "d44ac2576a": "Kode diskon",
 "cfea419c3b": "Terapkan",
 "a4fba6976a": "Pesan sekarang",
-"28bffbefd5": "Tanpa biaya situs pemesanan. Kartu hanya ditahan, tidak ditagih, sampai kami mengonfirmasi tanggal Anda.",
 "a465a2d212": "<1><2>Rating tamu 4,95</2>20 masa inap terverifikasi</1>",
 "6e19f424f1": "<1><2>Seluruh apartemen</2>Khusus untuk Anda</1>",
 "5ed69470cb": "<1><2>Langsung ke Heathrow</2>Jalur Piccadilly</1>",
@@ -313,7 +312,6 @@
 "42acda830d": "<1>Hak Anda.</1> Anda dapat meminta melihat, memperbaiki, atau menghapus data Anda, atau menolak penggunaannya, dengan mengirim email kepada kami. Anda juga dapat mengadu ke Information Commissioner's Office (ico.org.uk).",
 "fbf7b54499": "Informasi pemesanan",
 "5a720b9440": "Harga per malam untuk seluruh apartemen, dalam pound sterling, dan total di kotak harga adalah harga penuh masa inap Anda. Tidak ada biaya tersembunyi untuk pemesanan langsung.",
-"f36e796126": "Saat Anda memesan dan membayar online, kartu Anda hanya diotorisasi (ditahan), tidak ditagih. Kami memeriksa tanggal Anda dan mengonfirmasi secara tertulis (email atau WhatsApp), dan baru setelah itu pembayaran diambil. Jika kami tidak dapat mengonfirmasi tanggal Anda, penahanan dilepas dan Anda tidak ditagih. Pemesanan Anda baru terkonfirmasi setelah Anda menerima konfirmasi tertulis dari kami.",
 "9a7c475670": "Pembatalan: pengembalian dana penuh jika dibatalkan setidaknya 45 hari sebelum check-in; tidak ada pengembalian untuk pembatalan setelahnya. Masa pembatalan 14 hari menurut undang-undang tidak berlaku untuk akomodasi yang dipesan untuk tanggal tertentu.",
 "ba9aef55ff": "Harap baca aturan rumah di bagian \"Perlu diketahui\" sebelum memesan.",
 "2df3a7a983": "Pintu Anda di London Barat.",
@@ -325,7 +323,6 @@
 "b965ae66fc": "Jelajahi",
 "3ab051fa30": "<1>Panduan London</1>",
 "262e50711c": "<1>Kirim email</1>",
-"b2a6dce5c9": "<1>© 2026 Your London Stay</1><2>Harga dalam GBP per malam untuk seluruh apartemen.</2>",
 "37dacf4585": "<1>Cek tanggal</1>",
 "cac12fa9a2": "<1>Harga bervariasi menurut tanggal</1>",
 "edcafcf2e0": "Bagaimana Anda ingin membayar?",
@@ -345,7 +342,6 @@
 "865ad28655": "Bayar dengan kartu",
 "9af6878e30": "Visa, Mastercard, Amex, Apple Pay, dan Google Pay, melalui halaman pembayaran aman Stripe.",
 "71b87ce6da": "Lanjut ke pembayaran kartu",
-"88dc8bab85": "Kartu Anda hanya ditahan. Kami mengambil pembayaran setelah tanggal Anda terkonfirmasi.",
 "14340de0a9": "Seluruh apartemen 1 kamar tidur di Hammersmith, London Barat, untuk hingga 4 tamu. Sewa singkat, bulanan, dan jangka panjang termasuk tagihan. Jalur Piccadilly langsung ke Heathrow. Pesan langsung.",
 "498347ae16": "Apartemen sewa jangka pendek & panjang di Hammersmith, London W6",
 "8c10f53566": "Seluruh apartemen 1 kamar tidur untuk hingga 4 tamu. Sewa singkat, bulanan, dan jangka panjang termasuk tagihan. Rating tamu 4,95.",
@@ -393,5 +389,9 @@
 "08611352ab": "Tampilkan semua 21 ulasan",
 "66157a4286": "Semua 21 ulasan Airbnb, terbaru lebih dulu. Ulasan sedikit dipersingkat. Terakhir diperiksa Desember 2026. <1>Baca ulasan lengkap di Airbnb</1>",
 "a1e4de6f1e": "“Apartemen yang indah dan sangat bersih, dekat transportasi umum, dan tuan rumahnya selalu sangat ramah dan perhatian. Sangat direkomendasikan.”",
-"cf20f988db": "<1>Natalia</1>Desember 2026 · Airbnb"
+"cf20f988db": "<1>Natalia</1>Desember 2026 · Airbnb",
+"0a110e1dfc": "Tanpa biaya platform. Konfirmasi instan.",
+"6a643c8b13": "Saat Anda memesan dan membayar online, pembayaran langsung ditagih dan pemesanan Anda langsung dikonfirmasi lewat email. Dalam kasus langka tanggal Anda sudah tidak tersedia, kami langsung mengembalikan dana Anda sepenuhnya.",
+"cc303eb2b3": "Pembayaran aman melalui Stripe. Pemesanan Anda langsung dikonfirmasi.",
+"8fd7b781ff": "<1>© 2026 Your London Stay · <2>Syarat &amp; Ketentuan</2></1><3>Harga dalam GBP per malam untuk seluruh apartemen.</3>"
 }

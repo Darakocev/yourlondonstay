@@ -48,7 +48,7 @@ export default async (req, ctx) => {
       rec.special_request ? `Request: ${rec.special_request}` : "",
       `Stripe: ${rec.stripe_link}`, "",
       "The nights (plus one before and after) are now closed on the website calendar.",
-      "Confirm the dates and capture the payment in Stripe within 7 days, and block the dates on Airbnb.",
+      "The guest has paid and the booking is confirmed. Please block the dates on Airbnb.",
     ].filter((l) => l !== "").join("\n");
     if (await sendOwnerMail(`New booking ${rec.reference} · ${rec.check_in} to ${rec.check_out} · ${rec.amount_paid}`, text))
       await bookings().setJSON(s.id, { ...rec, owner_notified: "webhook" });

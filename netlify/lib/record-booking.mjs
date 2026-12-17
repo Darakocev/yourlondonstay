@@ -17,7 +17,7 @@ export function buildRecord(s) {
     amount_paid: `£${((s.amount_total || 0) / 100).toFixed(2)}`,
     full_price: m.full_price ? `£${m.full_price}` : "",
     discount_code: m.promo || "",
-    payment_status: s.payment_status === "paid" ? "paid" : "card held - capture in Stripe to charge",
+    payment_status: s.payment_status === "paid" ? "paid" : "card held - capture in Stripe to charge (older booking)",
     guest_name: c.name || "", guest_email: c.email || "", guest_phone: c.phone || "",
     special_request: ((s.custom_fields || []).find((f) => f.key === "requests")?.text?.value || "").slice(0, 500),
     terms_version: m.terms_version || "",

@@ -278,7 +278,7 @@ def build():
     # sitemap with hreflang
     alt = "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{u}"/>' for h, u in [("en", SITE + "/"), ("x-default", SITE + "/")] + [(v[2], f"{SITE}/{k}/") for k, v in LANGS.items() if os.path.exists(os.path.join(DIR, k + ".json"))])
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-    sm += "".join(f"<url><loc>{u}</loc>{alt}</url>\n" for u in urls) + "</urlset>\n"
+    sm += "".join(f"<url><loc>{u}</loc>{alt}</url>\n" for u in urls) + f"<url><loc>{SITE}/terms/</loc></url>\n</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write(sm)
 
 

@@ -38,7 +38,6 @@
 "d44ac2576a": "Código de descuento",
 "cfea419c3b": "Aplicar",
 "a4fba6976a": "Reservar ahora",
-"28bffbefd5": "Sin comisiones de plataformas. La tarjeta solo se retiene, sin cobro, hasta que confirmemos tus fechas.",
 "a465a2d212": "<1><2>4,95 de valoración</2>20 estancias verificadas</1>",
 "6e19f424f1": "<1><2>Apartamento entero</2>Solo para ti</1>",
 "5ed69470cb": "<1><2>Heathrow, directo</2>Línea Piccadilly</1>",
@@ -313,7 +312,6 @@
 "42acda830d": "<1>Tus derechos.</1> Puedes pedirnos por email ver, corregir o eliminar tus datos, u oponerte a su uso. También puedes reclamar ante la Information Commissioner's Office (ico.org.uk).",
 "fbf7b54499": "Información de reserva",
 "5a720b9440": "Los precios son por noche para todo el apartamento, en libras esterlinas, y el total que aparece en el recuadro de precio es el precio completo de tu estancia. No hay comisiones ocultas en las reservas directas.",
-"f36e796126": "Cuando reservas y pagas en línea, tu tarjeta solo se autoriza (retiene), sin cobro. Comprobamos tus fechas y te confirmamos por escrito (email o WhatsApp), y solo entonces se cobra. Si no podemos confirmar tus fechas, la retención se libera y no se te cobra nada. Tu reserva solo está confirmada cuando recibes nuestra confirmación por escrito.",
 "9a7c475670": "Cancelación: reembolso completo si cancelas al menos 45 días antes de la llegada; sin reembolso para cancelaciones posteriores. El periodo legal de desistimiento de 14 días no se aplica al alojamiento reservado para fechas concretas.",
 "ba9aef55ff": "Lee las normas de la casa en la sección «Información útil» antes de reservar.",
 "2df3a7a983": "Tu puerta en el oeste de Londres.",
@@ -325,7 +323,6 @@
 "b965ae66fc": "Explorar",
 "3ab051fa30": "<1>Guía de Londres</1>",
 "262e50711c": "<1>Escríbenos</1>",
-"b2a6dce5c9": "<1>© 2026 Your London Stay</1><2>Precios en GBP por noche para todo el apartamento.</2>",
 "37dacf4585": "<1>Ver fechas</1>",
 "cac12fa9a2": "<1>Los precios varían según la fecha</1>",
 "edcafcf2e0": "¿Cómo quieres pagar?",
@@ -345,7 +342,6 @@
 "865ad28655": "Pagar con tarjeta",
 "9af6878e30": "Visa, Mastercard, Amex, Apple Pay y Google Pay, a través de la página de pago segura de Stripe.",
 "71b87ce6da": "Continuar al pago con tarjeta",
-"88dc8bab85": "Tu tarjeta solo se retiene. Cobramos cuando confirmamos tus fechas.",
 "14340de0a9": "Apartamento entero de 1 dormitorio en Hammersmith, oeste de Londres, para hasta 4 huéspedes. Estancias cortas, mensuales y largas con gastos incluidos. Línea Piccadilly directa a Heathrow. Reserva directa.",
 "498347ae16": "Apartamento para estancias cortas y largas en Hammersmith, Londres W6",
 "8c10f53566": "Apartamento entero de 1 dormitorio para hasta 4 huéspedes. Estancias cortas, mensuales y largas con gastos incluidos. Valorado con 4,95 por los huéspedes.",
@@ -393,5 +389,9 @@
 "08611352ab": "Ver las 21 opiniones",
 "66157a4286": "Las 21 opiniones de Airbnb, de la más reciente a la más antigua. Las opiniones están ligeramente resumidas. Última revisión: diciembre de 2026. <1>Leer las opiniones completas en Airbnb</1>",
 "a1e4de6f1e": "“Un piso precioso y muy limpio, cerca del transporte público, y el anfitrión siempre es muy amable y atento. Muy recomendable.”",
-"cf20f988db": "<1>Natalia</1>diciembre de 2026 · Airbnb"
+"cf20f988db": "<1>Natalia</1>diciembre de 2026 · Airbnb",
+"0a110e1dfc": "Sin comisiones de plataformas. Confirmación inmediata.",
+"6a643c8b13": "Cuando reservas y pagas online, el pago se cobra al momento y tu reserva se confirma al instante por correo electrónico. En el raro caso de que tus fechas ya no estén disponibles, te reembolsamos el importe íntegro de inmediato.",
+"cc303eb2b3": "Pago seguro con Stripe. Tu reserva se confirma al instante.",
+"8fd7b781ff": "<1>© 2026 Your London Stay · <2>Términos y condiciones</2></1><3>Precios en GBP por noche para todo el apartamento.</3>"
 }

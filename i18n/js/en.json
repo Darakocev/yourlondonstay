@@ -26,7 +26,7 @@
 "p24": "Booking received",
 "p25": "Your booking request and card hold are confirmed. Check your email; we'll confirm your dates shortly.",
 "p26": "Back to the website",
-"p27": "held on your card",
+"p27": "paid",
 "p28": "Check-in",
 "p29": "Check-out",
 "p30": "Code",
@@ -257,12 +257,12 @@
 "{1} · {2} nights"
 ],
 "P12a": [
-"^Your card is only held\\. We confirm your dates by email or WhatsApp, usually within the hour, and only then take the payment\\. If we can't confirm, the hold is released\\.$",
-"Your card is only held. We confirm your dates by email or WhatsApp, usually within the hour, and only then take the payment. If we can't confirm, the hold is released."
+"^Your\\ booking\\ is\\ confirmed\\ and\\ paid\\.\\ We'll\\ send\\ your\\ arrival\\ details\\ by\\ email\\ before\\ your\\ stay\\.$",
+"Your booking is confirmed and paid. We'll send your arrival details by email before your stay."
 ],
 "P12b": [
-"^Your card is only held\\. We confirm your dates by email or WhatsApp, usually within the hour, and only then take the payment\\. If we can't confirm, the hold is released\\. Confirmation sent to (.+) \\(check spam\\)\\.$",
-"Your card is only held. We confirm your dates by email or WhatsApp, usually within the hour, and only then take the payment. If we can't confirm, the hold is released. Confirmation sent to {1} (check spam)."
+"^Your\\ booking\\ is\\ confirmed\\ and\\ paid\\.\\ We'll\\ send\\ your\\ arrival\\ details\\ by\\ email\\ before\\ your\\ stay\\.\\ Confirmation\\ sent\\ to\\ (.+) \\(check spam\\)\\.$",
+"Your booking is confirmed and paid. We'll send your arrival details by email before your stay. Confirmation sent to {1} (check spam)."
 ],
 "P13": [
 "^We're checking your payment now and will confirm your dates by email or WhatsApp, usually within a few hours\\. A copy has been sent to (.+) \\(check spam\\)\\.$",

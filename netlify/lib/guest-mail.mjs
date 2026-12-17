@@ -27,7 +27,7 @@ function content(r, kind) {
   const first = (r.guest_name || "").trim().split(/\s+/)[0] || "there";
   const pay = kind === "crypto"
     ? "We are now checking your crypto payment and will confirm your dates by email or WhatsApp, usually within a few hours. If we cannot confirm the dates, we refund the full amount to the wallet it came from."
-    : "Your card has been authorised (held), not charged yet. We check your dates and confirm by email or WhatsApp, usually within the hour. The payment is only taken once we confirm. If we cannot confirm your dates, the hold is released and you are not charged.";
+    : "Your booking is confirmed and paid. In the rare case that your dates are no longer available, we refund you in full straight away.";
   const amount = r.amount_paid || r.amount_due || "";
   const rows = [
     ["Booking reference", r.reference], ["Check-in", `${fmt(r.check_in)} (from 12:00)`], ["Check-out", `${fmt(r.check_out)} (by 11:00)`],
