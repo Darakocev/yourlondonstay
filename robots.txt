@@ -1,7 +1,12 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /guide/
+# Public data the homepage loads (reviews, prices) - Google needs it to see the full page.
+Allow: /api/reviews
+Allow: /api/prices
+# Booking and payment endpoints are not pages.
 Disallow: /api/
+
+# /admin/ and /guide/ are not blocked here on purpose: they send "noindex",
+# which Google can only read if it is allowed to visit them.
 
 Sitemap: https://yourlondonstay.com/sitemap.xml
